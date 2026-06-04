@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAKHEEL OS — Dubai Property Management ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#13120D;
+  --ink-2:#1B1A14;
+  --panel:#211F18;
+  --panel-2:#2A2820;
+  --line:rgba(212,162,78,.14);
+  --line-strong:rgba(212,162,78,.28);
+  --text:#EDE7D7;
+  --text-dim:#A8A290;
+  --text-faint:#6E6A5C;
+  --gold:#D4A24E;
+  --gold-soft:#E8C988;
+  --emerald:#5BB286;
+  --amber:#E0A538;
+  --red:#D2614C;
+  --blue:#6E9FC4;
+  --violet:#A98FC9;
+  --r:14px;
+  --r-sm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--ink);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(212,162,78,.18);border-radius:20px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(212,162,78,.32);background-clip:padding-box}
+.mono{font-family:'IBM Plex Mono',monospace;font-feature-settings:"tnum"}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+
+/* ===== Layout ===== */
+.app{display:grid;grid-template-columns:262px 1fr;height:100vh}
+
+/* ===== Sidebar ===== */
+.sidebar{
+  background:linear-gradient(180deg,#100F0A,#16140E 60%,#13120C);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.brand{
+  padding:22px 22px 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;
+}
+.brand .glyph{
+  width:38px;height:38px;border-radius:10px;flex:none;
+  background:radial-gradient(circle at 30% 25%,#F0D193,#D4A24E 55%,#A06F22);
+  display:grid;place-items:center;
+  font-family:'Bricolage Grotesque';font-weight:800;color:#1A1206;font-size:20px;
+  box-shadow:0 4px 16px rgba(212,162,78,.3),inset 0 1px 1px rgba(255,255,255,.4);
+}
+.brand .name{font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;letter-spacing:.02em;color:var(--text)}
+.brand .sub{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:14px 12px 30px}
+.nav-group{margin-bottom:6px}
+.nav-label{
+  font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-faint);font-weight:700;
+  padding:14px 12px 7px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:8.5px 12px;border-radius:var(--r-sm);
+  color:var(--text-dim);cursor:pointer;
+  font-size:13.5px;font-weight:500;
+  transition:all .16s ease;
+  position:relative;
+}
+.nav-item svg{width:17px;height:17px;flex:none;opacity:.8;stroke-width:1.7}
+.nav-item:hover{background:rgba(212,162,78,.07);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(212,162,78,.18),rgba(212,162,78,.05));color:var(--gold-soft)}
+.nav-item.active svg{opacity:1;color:var(--gold)}
+.nav-item.active::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--gold);border-radius:0 3px 3px 0}
+.nav-item .badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;font-family:'IBM Plex Mono'}
+.nav-item .badge.soft{background:rgba(224,165,56,.2);color:var(--amber)}
+
+/* ===== Main ===== */
+.main{display:flex;flex-direction:column;overflow:hidden;background:
+  radial-gradient(1200px 500px at 85% -10%,rgba(212,162,78,.06),transparent 60%),
+  var(--ink);}
+.topbar{
+  height:64px;flex:none;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:18px;
+  padding:0 26px;
+  background:rgba(19,18,13,.7);backdrop-filter:blur(8px);
+}
+.crumb{font-size:12px;color:var(--text-faint)}
+.crumb b{color:var(--text-dim);font-weight:600}
+.search{
+  flex:1;max-width:420px;margin-left:8px;
+  display:flex;align-items:center;gap:9px;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:8px 13px;color:var(--text-faint);
+}
+.search input{background:none;border:none;outline:none;color:var(--text);width:100%;font-family:inherit;font-size:13px}
+.search svg{width:15px;height:15px}
+.topbar .selector{
+  display:flex;align-items:center;gap:8px;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-weight:500;
+}
+.topbar .selector svg{width:14px;height:14px;color:var(--gold)}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;
+  display:grid;place-items:center;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);position:relative;
+  color:var(--text-dim);
+}
+.icon-btn:hover{border-color:var(--line-strong);color:var(--text)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--panel)}
+.avatar{
+  width:38px;height:38px;border-radius:10px;flex:none;
+  background:linear-gradient(135deg,#3a4d6b,#2c3a52);
+  display:grid;place-items:center;font-weight:700;color:#cdd9ec;font-size:13px;
+  border:1px solid var(--line);
+}
+
+.content{flex:1;overflow-y:auto;padding:28px 30px 60px}
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== Page header ===== */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;gap:20px;flex-wrap:wrap}
+.page-head h1{font-size:27px;color:var(--text)}
+.page-head .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:7px}
+.page-head p{color:var(--text-dim);font-size:13.5px;max-width:560px;margin-top:6px}
+.head-actions{display:flex;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;
+  cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  transition:all .16s;font-family:inherit;
+}
+.btn svg{width:15px;height:15px}
+.btn:hover{border-color:var(--line-strong)}
+.btn.primary{background:linear-gradient(135deg,#E0B560,#C8923C);color:#211504;border-color:transparent;box-shadow:0 4px 14px rgba(212,162,78,.25)}
+.btn.primary:hover{filter:brightness(1.06)}
+
+/* ===== Cards / panels ===== */
+.panel{background:linear-gradient(180deg,var(--panel),var(--ink-2));border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.panel-h h3{font-size:15px}
+.panel-h .link{font-size:12px;color:var(--gold);cursor:pointer;font-weight:600}
+.grid{display:grid;gap:16px}
+.c2{grid-template-columns:repeat(2,1fr)}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr)}
+
+/* ===== Stat cards ===== */
+.stat{
+  background:linear-gradient(165deg,var(--panel),var(--ink-2));
+  border:1px solid var(--line);border-radius:var(--r);padding:18px 19px;position:relative;overflow:hidden;
+}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(212,162,78,.1),transparent 70%)}
+.stat .ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;margin-bottom:14px;background:rgba(212,162,78,.12);color:var(--gold)}
+.stat .ico svg{width:18px;height:18px}
+.stat .label{font-size:12px;color:var(--text-dim);font-weight:500}
+.stat .val{font-family:'Bricolage Grotesque';font-size:30px;font-weight:700;margin:3px 0 2px;letter-spacing:-.02em}
+.stat .delta{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.delta.up{color:var(--emerald)}.delta.down{color:var(--red)}.delta.flat{color:var(--text-faint)}
+
+/* ===== Tables ===== */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-faint);font-weight:700;padding:13px 16px;
+  background:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody td{padding:13px 16px;border-bottom:1px solid rgba(212,162,78,.07);color:var(--text-dim);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:rgba(212,162,78,.045)}
+td .primary-cell{color:var(--text);font-weight:600}
+td .sub-cell{color:var(--text-faint);font-size:11.5px}
+
+/* ===== Pills / status ===== */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{background:rgba(91,178,134,.13);color:var(--emerald)}
+.pill.amber{background:rgba(224,165,56,.13);color:var(--amber)}
+.pill.red{background:rgba(210,97,76,.14);color:var(--red)}
+.pill.blue{background:rgba(110,159,196,.13);color:var(--blue)}
+.pill.violet{background:rgba(169,143,201,.14);color:var(--violet)}
+.pill.gray{background:rgba(168,162,144,.1);color:var(--text-dim)}
+.pill.gold{background:rgba(212,162,78,.14);color:var(--gold)}
+
+/* ===== Tree ===== */
+.tree{font-size:13.5px}
+.tree .node{padding:8px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;color:var(--text-dim)}
+.tree .node:hover{background:rgba(212,162,78,.06);color:var(--text)}
+.tree .node.sel{background:rgba(212,162,78,.12);color:var(--gold-soft)}
+.tree .node svg{width:15px;height:15px;color:var(--gold);opacity:.85}
+.tree .lvl-1{margin-left:18px}
+.tree .lvl-2{margin-left:36px}
+.tree .count{margin-left:auto;font-size:11px;color:var(--text-faint);font-family:'IBM Plex Mono'}
+
+/* ===== Pipeline ===== */
+.pipeline{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
+.pipe-col{min-width:212px;flex:1;background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:13px}
+.pipe-col h4{font-size:12px;color:var(--text-dim);display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
+.pipe-col h4 .n{font-family:'IBM Plex Mono';background:rgba(212,162,78,.12);color:var(--gold);padding:1px 7px;border-radius:20px;font-size:11px}
+.pipe-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:.15s}
+.pipe-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.pipe-card .t{font-weight:600;color:var(--text);font-size:13px}
+.pipe-card .m{font-size:11.5px;color:var(--text-faint);margin-top:3px}
+
+/* ===== Workflow steps ===== */
+.flow{display:flex;flex-direction:column;gap:0}
+.flow-step{display:flex;gap:15px;position:relative;padding-bottom:18px}
+.flow-step:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:-2px;width:2px;background:var(--line-strong)}
+.flow-dot{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;z-index:1}
+.flow-dot.done{background:rgba(91,178,134,.16);color:var(--emerald);border:1px solid rgba(91,178,134,.3)}
+.flow-dot.active{background:var(--gold);color:#211504;box-shadow:0 0 0 4px rgba(212,162,78,.2)}
+.flow-dot.todo{background:var(--panel);color:var(--text-faint);border:1px solid var(--line)}
+.flow-body{padding-top:5px}
+.flow-body .ft{font-weight:600;color:var(--text);font-size:13.5px}
+.flow-body .fm{font-size:12px;color:var(--text-faint);margin-top:2px}
+
+/* ===== Alert feed ===== */
+.alert{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid rgba(212,162,78,.07)}
+.alert:last-child{border:none}
+.alert .ai{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center}
+.alert .ai svg{width:15px;height:15px}
+.alert .at{font-size:13px;color:var(--text);font-weight:500}
+.alert .am{font-size:11.5px;color:var(--text-faint);margin-top:2px}
+.alert .time{margin-left:auto;font-size:11px;color:var(--text-faint);white-space:nowrap;font-family:'IBM Plex Mono'}
+
+/* ===== Health gauge ===== */
+.gauge{display:flex;align-items:center;gap:22px}
+.ring{position:relative;width:130px;height:130px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-family:'Bricolage Grotesque';font-size:34px;font-weight:800;color:var(--gold-soft);line-height:1}
+.ring .num span{font-size:10px;color:var(--text-faint);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.health-rows{flex:1}
+.hrow{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.hrow .hl{font-size:12.5px;color:var(--text-dim);width:96px;flex:none}
+.hbar{flex:1;height:7px;background:var(--ink-2);border-radius:20px;overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:20px}
+.hrow .hv{font-size:12px;font-family:'IBM Plex Mono';color:var(--text-dim);width:34px;text-align:right}
+
+/* ===== Bars chart ===== */
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar-col .b{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--gold),rgba(212,162,78,.35));transition:.3s;position:relative}
+.bar-col .b:hover{filter:brightness(1.15)}
+.bar-col .bl{font-size:10.5px;color:var(--text-faint);font-family:'IBM Plex Mono'}
+
+/* ===== Live API widgets ===== */
+.live{display:flex;flex-direction:column;gap:10px;min-height:118px}
+.live-h{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--text-dim);letter-spacing:.02em}
+.live-h svg{width:15px;height:15px;color:var(--gold)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);margin-left:auto;box-shadow:0 0 0 3px rgba(91,178,134,.18);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.live-b{flex:1;display:flex;flex-direction:column;justify-content:center}
+.live-load{font-size:12px;color:var(--text-faint)}
+.live .big{font-family:'IBM Plex Mono';font-weight:600;font-size:26px;color:var(--text);line-height:1.1}
+.live .sub{font-size:11.5px;color:var(--text-faint);margin-top:3px}
+.live .fx-row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--line)}
+.live .fx-row:last-child{border:none}
+.live .fx-row .mono{color:var(--text);font-weight:500}
+.live .pt-row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}
+.live .pt-row.next{color:var(--gold);font-weight:600}
+.live .pt-row .mono{font-family:'IBM Plex Mono'}
+
+/* ===== Toast ===== */
+#toasts{position:fixed;bottom:24px;right:24px;z-index:4000;display:flex;flex-direction:column;gap:10px;max-width:340px}
+.toast{
+  background:var(--panel-2);border:1px solid var(--line-strong);border-left:3px solid var(--gold);
+  border-radius:11px;padding:13px 15px;box-shadow:0 16px 40px -16px rgba(0,0,0,.6);
+  display:flex;gap:11px;align-items:flex-start;animation:slideIn .35s cubic-bezier(.2,.8,.2,1);
+}
+.toast.ok{border-left-color:var(--emerald)} .toast.warn{border-left-color:var(--amber)} .toast.err{border-left-color:var(--red)} .toast.info{border-left-color:var(--blue)}
+.toast .ti{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;background:rgba(212,162,78,.12);color:var(--gold)}
+.toast.ok .ti{background:rgba(91,178,134,.14);color:var(--emerald)} .toast.warn .ti{background:rgba(224,165,56,.14);color:var(--amber)} .toast.err .ti{background:rgba(210,97,76,.14);color:var(--red)} .toast.info .ti{background:rgba(110,159,196,.14);color:var(--blue)}
+.toast .ti svg{width:16px;height:16px}
+.toast .tt{font-size:13px;font-weight:600;color:var(--text)}
+.toast .tm{font-size:11.5px;color:var(--text-dim);margin-top:2px}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeOut{to{opacity:0;transform:translateX(40px)}}
+
+/* ===== Modal ===== */
+.overlay{position:fixed;inset:0;z-index:3000;background:rgba(8,7,4,.66);backdrop-filter:blur(4px);display:grid;place-items:center;padding:24px;animation:fade .25s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;width:min(560px,100%);max-height:86vh;overflow:auto;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.8);animation:pop .3s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes pop{from{transform:scale(.95) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.modal .mh{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+.modal .mh h3{font-family:'Bricolage Grotesque';font-weight:600;font-size:18px}
+.modal .mx{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--text-dim);border:1px solid var(--line)}
+.modal .mx:hover{color:var(--text);border-color:var(--line-strong)}
+.modal .mx svg{width:16px;height:16px}
+.modal .mb{padding:22px}
+.modal .mb .field{margin-bottom:15px}
+.modal .mb label{display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:6px;letter-spacing:.02em}
+.modal .mb input,.modal .mb select,.modal .mb textarea{
+  width:100%;background:var(--ink-2);border:1px solid var(--line);border-radius:9px;padding:11px 13px;color:var(--text);font-family:inherit;font-size:14px;
+}
+.modal .mb input:focus,.modal .mb select:focus,.modal .mb textarea:focus{outline:none;border-color:var(--gold)}
+.modal .mf{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 22px}
+.mrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.mrow:last-child{border:none}.mrow .k{color:var(--text-dim)}.mrow .v{color:var(--text);font-weight:500;font-family:'IBM Plex Mono'}
+.qr-box{text-align:center;padding:8px}
+.qr-box img{border-radius:10px;background:#fff;padding:8px}
+
+/* upload progress */
+.uprog{height:6px;border-radius:4px;background:var(--ink-2);overflow:hidden;margin-top:14px}
+.uprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-soft));transition:width .2s}
+
+/* ===== Dropdown menus ===== */
+.dropdown{position:absolute;top:54px;background:var(--panel);border:1px solid var(--line-strong);border-radius:13px;box-shadow:0 24px 60px -28px rgba(0,0,0,.7);min-width:260px;z-index:200;overflow:hidden;animation:pop .2s}
+.dropdown .dh{padding:13px 16px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text-dim);display:flex;justify-content:space-between}
+.dropdown .di-row{padding:12px 16px;display:flex;gap:11px;align-items:flex-start;cursor:pointer;border-bottom:1px solid var(--line)}
+.dropdown .di-row:hover{background:var(--ink-2)}
+.dropdown .di-row:last-child{border:none}
+.dropdown .di-row .dd{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px}
+.dropdown .di-row .dt2{font-size:12.5px;color:var(--text);font-weight:500}
+.dropdown .di-row .dm2{font-size:11px;color:var(--text-faint);margin-top:2px}
+.menu-item{padding:11px 16px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--text-dim)}
+.menu-item:hover{background:var(--ink-2);color:var(--text)}
+.menu-item svg{width:15px;height:15px}
+.topbar .selector,.topbar .icon-btn,.avatar{cursor:pointer;position:relative}
+.topbar .clock{font-family:'IBM Plex Mono';font-size:12px;color:var(--gold-soft);background:rgba(212,162,78,.08);border:1px solid var(--line);padding:6px 11px;border-radius:9px;white-space:nowrap}
+
+/* ===== role chrome ===== */
+.role-chip{display:flex;align-items:center}
+.role-tag{font-family:'IBM Plex Mono';font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:7px;text-transform:uppercase;white-space:nowrap}
+.role-tag.gold{background:rgba(212,162,78,.16);color:var(--gold)}
+.role-tag.blue{background:rgba(110,159,196,.16);color:var(--blue)}
+.role-tag.green{background:rgba(91,178,134,.16);color:var(--emerald)}
+.role-tag.amber{background:rgba(224,165,56,.16);color:var(--amber)}
+.role-tag.violet{background:rgba(169,143,201,.18);color:var(--violet)}
+.role-tag.gray{background:rgba(168,162,144,.12);color:var(--text-dim)}
+.sidebar .brand .sub .role-tag{font-size:9px;padding:2px 7px}
+
+/* ===== role cards ===== */
+.role-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.role-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;transition:border-color .2s,transform .2s}
+.role-card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.rc-top{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.rc-top .pill{margin-left:auto}
+.rc-av{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-family:'IBM Plex Mono';font-weight:600;font-size:13px;flex:none}
+.rc-av.sm{width:24px;height:24px;font-size:10px;border-radius:7px}
+.rc-av.gold{background:rgba(212,162,78,.16);color:var(--gold)}
+.rc-av.blue{background:rgba(110,159,196,.16);color:var(--blue)}
+.rc-av.green{background:rgba(91,178,134,.16);color:var(--emerald)}
+.rc-av.amber{background:rgba(224,165,56,.16);color:var(--amber)}
+.rc-av.violet{background:rgba(169,143,201,.18);color:var(--violet)}
+.rc-name{font-weight:600;font-size:14px}
+.rc-tag{font-size:11.5px;color:var(--text-faint)}
+.rc-desc{font-size:12.5px;color:var(--text-dim);line-height:1.5;min-height:56px}
+.rc-meta{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:11.5px;color:var(--text-faint)}
+.rc-meta span{display:flex;align-items:center;gap:7px}
+.rc-meta svg{width:13px;height:13px;color:var(--gold)}
+.rc-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+
+/* ===== permission matrix ===== */
+.perm-grid{display:grid;grid-template-columns:1.5fr repeat(6,1fr);gap:8px;align-items:center;margin-top:14px}
+.perm-h{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.03em;text-transform:uppercase;color:var(--text-faint);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.perm-role{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:500}
+.perm-cell .pill{cursor:pointer;user-select:none}
+.perm-cell .pill:hover{filter:brightness(1.15)}
+
+/* ===== login role picker ===== */
+.lg-roledesc{font-size:12px;color:var(--dim);margin-top:7px;line-height:1.45;min-height:34px}
+select.lg-input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2356627A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:38px;cursor:pointer}
+
+@media(max-width:900px){.role-cards{grid-template-columns:1fr}.perm-grid{overflow-x:auto}}
+
+
+/* =================================================================
+   SCREEN ROUTER + FRESH MARKETING / LOGIN THEME (independent palette)
+   ================================================================= */
+#screen-landing,#screen-login{display:none}
+body.lock{overflow:hidden}
+body:not(.lock){overflow-y:auto;overflow-x:hidden;height:auto}
+
+#screen-landing,#screen-login{
+  --bg:#FFFFFF; --soft:#F4F6FB; --soft-2:#EDF1FA;
+  --navy:#0A1124; --navy-2:#101A33; --navy-3:#16223F;
+  --ink:#0E1A30; --dim:#56627A; --faint:#8B95A8; --line:#E5EAF4;
+  --blue:#2D5BFF; --blue-2:#5B7CFF; --blue-d:#1C40CC;
+  --cyan:#10B9CE; --mint:#16C190; --rose:#F26A6A;
+  font-family:'IBM Plex Sans',sans-serif;color:var(--ink);background:var(--bg);
+  line-height:1.6;font-size:15.5px;letter-spacing:0;
+}
+#screen-landing *,#screen-login *{box-sizing:border-box}
+#screen-landing h1,#screen-landing h2,#screen-landing h3,#screen-landing h4,
+#screen-login h1,#screen-login h2,#screen-login h3{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.025em;line-height:1.05;color:var(--ink)}
+.lp-wrap{max-width:1160px;margin:0 auto;padding:0 26px}
+.lp-mono{font-family:'IBM Plex Mono',monospace}
+#screen-landing a{color:inherit;text-decoration:none}
+
+/* buttons */
+.lp-btn{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Sans';font-weight:600;font-size:14.5px;
+  padding:12px 22px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:.18s;white-space:nowrap;background:none}
+.lp-btn svg{width:16px;height:16px}
+.lp-btn.primary{background:var(--blue);color:#fff;box-shadow:0 12px 26px -12px rgba(45,91,255,.7)}
+.lp-btn.primary:hover{background:var(--blue-d);transform:translateY(-1px)}
+.lp-btn.light{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 8px 20px -14px rgba(14,26,48,.4)}
+.lp-btn.light:hover{border-color:var(--blue);color:var(--blue)}
+.lp-btn.ghost-d{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.2)}
+.lp-btn.ghost-d:hover{background:rgba(255,255,255,.12)}
+.lp-btn.lg{padding:15px 28px;font-size:15.5px;border-radius:13px}
+
+/* top nav */
+.lp-nav{position:fixed;top:0;left:0;right:0;z-index:120;height:70px;display:flex;align-items:center;transition:.3s}
+.lp-nav.solid{background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.lp-nav-in{display:flex;align-items:center;justify-content:space-between;width:100%}
+.lp-logo{display:flex;align-items:center;gap:11px;font-family:'Bricolage Grotesque';font-weight:700;font-size:18px;color:#fff;transition:color .3s}
+.lp-nav.solid .lp-logo{color:var(--ink)}
+.lp-logo .m{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;
+  background:linear-gradient(140deg,var(--blue-2),var(--blue-d));box-shadow:0 6px 16px -7px var(--blue)}
+.lp-logo .m svg{width:19px;height:19px}
+.lp-logo small{display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue-2);margin-top:-2px}
+.lp-nav.solid .lp-logo small{color:var(--blue)}
+.lp-nav-links{display:flex;align-items:center;gap:30px}
+.lp-nav-links .nl{font-size:14.5px;font-weight:500;color:rgba(255,255,255,.82);cursor:pointer;transition:.2s}
+.lp-nav.solid .lp-nav-links .nl{color:var(--dim)}
+.lp-nav-links .nl:hover{color:#fff}
+.lp-nav.solid .lp-nav-links .nl:hover{color:var(--ink)}
+
+/* hero */
+.lp-hero{position:relative;overflow:hidden;padding:128px 0 0;color:#fff;
+  background:radial-gradient(900px 500px at 80% -5%,rgba(45,91,255,.4),transparent 58%),
+             radial-gradient(700px 500px at 5% 30%,rgba(16,185,206,.22),transparent 55%),
+             linear-gradient(180deg,#0A1124,#0C1530 60%,#0E1A38)}
+.lp-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:54px 54px;mask-image:radial-gradient(800px 500px at 50% 0%,#000,transparent 75%)}
+.lp-hero-in{position:relative;z-index:2;text-align:center;max-width:820px;margin:0 auto;padding-bottom:64px}
+.lp-chip{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono';font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:#A9C2FF;border:1px solid rgba(91,124,255,.4);background:rgba(45,91,255,.12);padding:7px 15px;border-radius:100px;margin-bottom:26px}
+.lp-chip .d{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(22,193,144,.22)}
+.lp-hero h1{color:#fff;font-size:clamp(38px,5.6vw,66px);font-weight:700}
+.lp-hero h1 .g{background:linear-gradient(110deg,#7FA0FF,#27D3E6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-hero p{font-size:18.5px;color:#AEB9D0;max-width:600px;margin:24px auto 34px}
+.lp-hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.lp-trust-note{margin-top:22px;font-size:13px;color:#8C97B0;display:flex;gap:8px;align-items:center;justify-content:center}
+.lp-trust-note svg{width:15px;height:15px;color:var(--mint)}
+
+/* hero product mockup */
+.lp-mock{position:relative;z-index:2;max-width:1000px;margin:0 auto;transform:translateY(70px)}
+.lp-browser{background:#0E1730;border:1px solid rgba(255,255,255,.1);border-radius:16px 16px 0 0;box-shadow:0 50px 90px -40px rgba(0,0,0,.7);overflow:hidden}
+.lp-bbar{display:flex;align-items:center;gap:7px;padding:13px 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}
+.lp-bbar i{width:11px;height:11px;border-radius:50%;display:block}
+.lp-bbar .url{margin-left:14px;font-family:'IBM Plex Mono';font-size:11.5px;color:#7E89A4;background:rgba(0,0,0,.25);padding:5px 12px;border-radius:7px}
+.lp-shot{display:grid;grid-template-columns:188px 1fr;min-height:340px}
+.lp-shot .sb{background:#0A1226;border-right:1px solid rgba(255,255,255,.06);padding:16px 14px}
+.lp-shot .sb .si{display:flex;align-items:center;gap:9px;font-size:12px;color:#8893AC;padding:8px 10px;border-radius:8px;margin-bottom:3px}
+.lp-shot .sb .si.on{background:rgba(45,91,255,.16);color:#A9C2FF}
+.lp-shot .sb .si .dt{width:7px;height:7px;border-radius:2px;background:currentColor;opacity:.8}
+.lp-shot .bd{padding:20px}
+.lp-shot .row{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}
+.lp-shot .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:13px}
+.lp-shot .card .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:#7E89A4}
+.lp-shot .card .v{font-family:'IBM Plex Mono';font-weight:600;font-size:18px;margin-top:5px;color:#fff}
+.lp-shot .card .v.b{color:#7FA0FF}.lp-shot .card .v.c{color:#36D7C2}.lp-shot .card .v.m{color:#3BD18E}
+.lp-shot .big{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:16px;height:150px;display:flex;align-items:flex-end;gap:9px}
+.lp-shot .bar{flex:1;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--blue-2),rgba(45,91,255,.2))}
+.lp-shot .bar.c{background:linear-gradient(180deg,#27D3E6,rgba(16,185,206,.2))}
+
+/* generic section */
+.lp-sec{padding:104px 0}
+.lp-sec.soft{background:var(--soft)}
+.lp-tag{font-family:'IBM Plex Mono';font-size:12px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:15px;display:flex;align-items:center;gap:10px}
+.lp-tag::before{content:"";width:24px;height:2px;background:var(--blue);border-radius:2px}
+.lp-head{max-width:660px;margin:0 auto 60px;text-align:center}
+.lp-head .lp-tag{justify-content:center}.lp-head .lp-tag::before{display:none}
+.lp-head h2{font-size:clamp(29px,3.6vw,44px);font-weight:700}
+.lp-head p{font-size:17px;color:var(--dim);margin-top:16px}
+
+/* trust strip */
+.lp-strip{padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.lp-strip-in{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-family:'IBM Plex Mono';font-size:12.5px;color:var(--faint)}
+.lp-strip-in b{color:var(--ink);font-weight:600}.lp-strip-in .s{width:5px;height:5px;border-radius:50%;background:var(--blue);opacity:.5}
+
+/* alternating feature rows */
+.lp-frow{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:88px}
+.lp-frow:last-child{margin-bottom:0}
+.lp-frow.flip .lp-fvis{order:-1}
+.lp-fnum{font-family:'IBM Plex Mono';font-size:13px;color:var(--blue);font-weight:600;margin-bottom:14px}
+.lp-frow h3{font-size:27px;font-weight:700}
+.lp-frow p{color:var(--dim);font-size:16px;margin:14px 0 20px}
+.lp-fl{list-style:none;display:flex;flex-direction:column;gap:11px}
+.lp-fl li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink)}
+.lp-fl li svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--mint)}
+.lp-fvis{background:linear-gradient(160deg,#fff,var(--soft));border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 30px 60px -34px rgba(14,26,48,.28);min-height:260px}
+.lp-vrow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:11px}
+.lp-vrow:last-child{margin-bottom:0}
+.lp-vrow .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgba(45,91,255,.1);color:var(--blue)}
+.lp-vrow .ico.c{background:rgba(16,185,206,.12);color:var(--cyan)}.lp-vrow .ico.m{background:rgba(22,193,144,.12);color:var(--mint)}
+.lp-vrow .ico svg{width:17px;height:17px}
+.lp-vrow .vt{font-weight:600;font-size:14px}.lp-vrow .vs{font-size:12px;color:var(--faint)}
+.lp-vrow .vtag{margin-left:auto;font-family:'IBM Plex Mono';font-size:11px;font-weight:600;padding:4px 9px;border-radius:7px}
+.lp-vtag.ok{background:rgba(22,193,144,.12);color:#10A87C}.lp-vtag.warn{background:rgba(242,160,80,.14);color:#D98A2B}
+
+/* steps */
+.lp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.lp-step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;position:relative}
+.lp-step .n{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:'IBM Plex Mono';font-weight:600;font-size:15px;color:#fff;background:linear-gradient(140deg,var(--blue-2),var(--blue-d));margin-bottom:18px}
+.lp-step h3{font-size:19px}.lp-step p{color:var(--dim);font-size:14.5px;margin-top:9px}
+
+/* stats band */
+.lp-stats{background:linear-gradient(120deg,#0A1124,#12203F);color:#fff;border-radius:24px;padding:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.lp-stat .v{font-family:'Bricolage Grotesque';font-weight:700;font-size:42px;letter-spacing:-.03em;background:linear-gradient(110deg,#8AA8FF,#2ED6E6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-stat .l{font-size:13.5px;color:#AEB9D0;margin-top:6px}
+
+/* pricing */
+.lp-bill{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:100px;padding:5px;margin:0 auto 12px;box-shadow:0 8px 22px -16px rgba(14,26,48,.4)}
+.lp-bill button{font-family:'IBM Plex Sans';font-weight:600;font-size:13.5px;border:none;background:none;color:var(--dim);padding:9px 20px;border-radius:100px;cursor:pointer;transition:.2s}
+.lp-bill button.on{background:var(--blue);color:#fff}
+.lp-save{font-family:'IBM Plex Mono';font-size:11px;color:var(--mint);font-weight:600;height:16px;margin-bottom:38px}
+.lp-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.lp-tier{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px 28px;display:flex;flex-direction:column;transition:.25s}
+.lp-tier:hover{transform:translateY(-5px);box-shadow:0 30px 60px -34px rgba(14,26,48,.3)}
+.lp-tier.feat{border:1.5px solid var(--blue);box-shadow:0 30px 64px -28px rgba(45,91,255,.55)}
+.lp-tier.feat::before{content:"Most chosen";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono';font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:var(--blue);color:#fff;padding:6px 16px;border-radius:100px;white-space:nowrap}
+.lp-tier .tn{font-family:'Bricolage Grotesque';font-weight:700;font-size:21px}
+.lp-tier .tr{font-family:'IBM Plex Mono';font-size:12px;color:var(--blue);font-weight:500;margin-top:6px}
+.lp-tier .td{font-size:13.5px;color:var(--dim);margin:13px 0 20px;min-height:40px}
+.lp-tier .tp{display:flex;align-items:flex-end;gap:5px}
+.lp-tier .tc{font-family:'IBM Plex Mono';font-size:15px;font-weight:600;color:var(--dim);margin-bottom:7px}
+.lp-tier .ta{font-family:'Bricolage Grotesque';font-weight:700;font-size:44px;letter-spacing:-.03em;line-height:1}
+.lp-tier .tper{font-size:13px;color:var(--faint);margin-bottom:8px}
+.lp-tier .tb{font-size:12.5px;color:var(--faint);margin:6px 0 22px}
+.lp-tier .tcta{margin-bottom:24px}.lp-tier .tcta .lp-btn{width:100%;justify-content:center}
+.lp-pl{list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.lp-pl .h{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.lp-pl li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--dim)}
+.lp-pl li svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--mint)}
+.lp-pl li b{color:var(--ink)}
+.lp-pfoot{text-align:center;margin-top:32px;font-size:13.5px;color:var(--dim)}
+.lp-pfoot .a{color:var(--blue);font-weight:600;cursor:pointer;border-bottom:1px solid rgba(45,91,255,.4)}
+
+/* cta band */
+.lp-cta{position:relative;overflow:hidden;border-radius:26px;padding:62px 48px;text-align:center;color:#fff;
+  background:radial-gradient(600px 360px at 85% -20%,rgba(45,91,255,.45),transparent 60%),radial-gradient(500px 360px at 10% 120%,rgba(16,185,206,.32),transparent 55%),linear-gradient(150deg,#0A1124,#13213F)}
+.lp-cta h2{color:#fff;font-size:clamp(27px,3.4vw,40px);max-width:600px;margin:0 auto}
+.lp-cta p{color:#AEB9D0;font-size:17px;margin:16px auto 28px;max-width:500px}
+.lp-cta .lp-hero-cta{justify-content:center}
+
+/* footer */
+.lp-foot{background:#0A1124;color:#8C97B0;padding:60px 0 34px}
+.lp-foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:38px;margin-bottom:42px}
+.lp-foot .lp-logo{color:#fff;margin-bottom:15px}
+.lp-foot p{font-size:13.5px;max-width:250px}
+.lp-fcol h4{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#7FA0FF;margin-bottom:15px}
+.lp-fcol .fa{display:block;font-size:14px;margin-bottom:10px;cursor:pointer;transition:.2s}.lp-fcol .fa:hover{color:#fff}
+.lp-fbot{border-top:1px solid rgba(255,255,255,.07);padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px}
+
+/* reveal */
+.lp-rev{opacity:0;transform:translateY(20px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.lp-rev.in{opacity:1;transform:none}
+
+/* ============ LOGIN ============ */
+#screen-login{min-height:100vh;display:none;grid-template-columns:1.05fr 1fr}
+#screen-login.show{display:grid}
+.lg-brand{position:relative;overflow:hidden;color:#fff;padding:54px 56px;display:flex;flex-direction:column;
+  background:radial-gradient(700px 460px at 75% 0%,rgba(45,91,255,.4),transparent 58%),radial-gradient(500px 400px at 10% 100%,rgba(16,185,206,.26),transparent 55%),linear-gradient(165deg,#0A1124,#0E1A38)}
+.lg-brand::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(600px 400px at 60% 20%,#000,transparent 80%);pointer-events:none}
+.lg-brand .top{position:relative;z-index:2}
+.lg-brand .mid{position:relative;z-index:2;margin-top:auto}
+.lg-brand h2{color:#fff;font-size:34px;max-width:380px;margin-top:18px}
+.lg-brand p{color:#AEB9D0;font-size:15.5px;max-width:380px;margin-top:14px}
+.lg-ticks{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:13px}
+.lg-ticks li{display:flex;gap:11px;align-items:center;font-size:14.5px;color:#CDD6E8}
+.lg-ticks li svg{width:18px;height:18px;color:var(--mint);flex:none}
+.lg-quote{position:relative;z-index:2;margin-top:30px;border-left:2px solid var(--blue-2);padding-left:16px;font-size:14px;color:#AEB9D0;font-style:italic}
+.lg-panel{display:flex;align-items:center;justify-content:center;padding:40px 30px;background:var(--bg)}
+.lg-card{width:100%;max-width:380px}
+.lg-back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);cursor:pointer;margin-bottom:30px}
+.lg-back:hover{color:var(--blue)}.lg-back svg{width:15px;height:15px}
+.lg-card h1{font-size:28px}.lg-card .lgs{color:var(--dim);font-size:14.5px;margin-top:8px;margin-bottom:26px}
+.lg-field{margin-bottom:16px}
+.lg-field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:7px}
+.lg-input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff;transition:.18s}
+.lg-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(45,91,255,.14)}
+.lg-rowsm{display:flex;align-items:center;justify-content:space-between;margin:6px 0 22px;font-size:13px}
+.lg-rowsm label{display:flex;align-items:center;gap:7px;color:var(--dim);cursor:pointer}
+.lg-rowsm .fp{color:var(--blue);cursor:pointer;font-weight:500}
+.lg-sub .lp-btn{width:100%;justify-content:center}
+.lg-div{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12px;margin:22px 0}
+.lg-div::before,.lg-div::after{content:"";flex:1;height:1px;background:var(--line)}
+.lg-sso{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.lg-sso button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:.18s}
+.lg-sso button:hover{border-color:var(--blue);background:var(--soft)}
+.lg-sso button svg{width:16px;height:16px}
+.lg-foot{text-align:center;margin-top:26px;font-size:13.5px;color:var(--dim)}.lg-foot .a{color:var(--blue);font-weight:600;cursor:pointer}
+.lg-demo{margin-top:18px;text-align:center;font-family:'IBM Plex Mono';font-size:11.5px;color:var(--faint);background:var(--soft);border:1px dashed var(--line);border-radius:9px;padding:9px}
+
+@media(max-width:900px){
+  .lp-frow,.lp-steps,.lp-tiers,.lp-stats,.lp-foot-grid{grid-template-columns:1fr;gap:24px}
+  .lp-frow.flip .lp-fvis{order:0}
+  .lp-shot{grid-template-columns:1fr}.lp-shot .sb{display:none}
+  .lp-nav-links .nl{display:none}
+  #screen-login.show{grid-template-columns:1fr}.lg-brand{display:none}
+  .lp-tier.feat{order:-1}
+  .lp-stats{padding:32px}
+}
+
+/* clickable affordances */
+table tbody tr{cursor:pointer;transition:background .15s}
+table tbody tr:hover{background:var(--ink-2)}
+.tab{cursor:pointer}
+.btn,.link,.kv,.alert{cursor:pointer}
+.hidden-row{display:none!important}
+
+/* ===== AI extract ===== */
+.ai-doc{background:var(--ink-2);border:1px dashed var(--line-strong);border-radius:var(--r);padding:26px;text-align:center}
+.ai-doc .di{width:54px;height:54px;border-radius:14px;background:rgba(212,162,78,.12);display:grid;place-items:center;margin:0 auto 14px;color:var(--gold)}
+.ai-doc .di svg{width:26px;height:26px}
+.extract-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(212,162,78,.07);font-size:13px;align-items:center}
+.extract-row:last-child{border:none}
+.extract-row .k{color:var(--text-faint)}
+.extract-row .v{color:var(--text);font-weight:600;font-family:'IBM Plex Mono';display:flex;align-items:center;gap:8px}
+.confidence{font-size:9.5px;padding:1px 6px;border-radius:5px;background:rgba(91,178,134,.14);color:var(--emerald);font-weight:600;font-family:'IBM Plex Sans'}
+
+/* ===== Evidence ===== */
+.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ev-col h4{font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ev-photos{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ev-photo{aspect-ratio:4/3;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;color:var(--text-faint);font-size:11px;position:relative;overflow:hidden}
+.ev-photo .tag{position:absolute;bottom:6px;left:6px;font-size:9px;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:5px;color:#ddd}
+.ev-photo.flag{border-color:var(--red);box-shadow:inset 0 0 0 1px rgba(210,97,76,.4)}
+.ev-photo svg{width:22px;height:22px;opacity:.5}
+
+/* ===== WhatsApp ===== */
+.wa{display:grid;grid-template-columns:300px 1fr;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;height:520px}
+.wa-list{border-right:1px solid var(--line);overflow-y:auto;background:var(--ink-2)}
+.wa-conv{padding:13px 16px;border-bottom:1px solid rgba(212,162,78,.07);cursor:pointer;display:flex;gap:11px}
+.wa-conv:hover,.wa-conv.sel{background:rgba(212,162,78,.07)}
+.wa-conv .wav{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;background:linear-gradient(135deg,#2c4a3a,#1f3a2c);color:#7fceaa}
+.wa-conv .wt{font-weight:600;color:var(--text);font-size:13px}
+.wa-conv .wm{font-size:11.5px;color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.wa-thread{display:flex;flex-direction:column;background:linear-gradient(180deg,#15140E,#181610)}
+.wa-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;background:var(--ink-2)}
+.wa-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:74%;padding:9px 13px;border-radius:13px;font-size:13px;line-height:1.45}
+.bubble.out{align-self:flex-end;background:linear-gradient(135deg,#3a5d49,#2f4d3c);color:#e8f5ee;border-bottom-right-radius:4px}
+.bubble.in{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble .bts{display:block;font-size:9.5px;opacity:.6;margin-top:4px;text-align:right;font-family:'IBM Plex Mono'}
+.bubble.tmpl{align-self:center;background:rgba(212,162,78,.1);color:var(--gold);font-size:11px;border-radius:8px;text-align:center}
+.wa-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--ink-2)}
+.wa-foot .inp{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:9px 15px;color:var(--text-faint);font-size:12.5px}
+
+/* ===== misc ===== */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.split-3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px}
+.mb{margin-bottom:18px}
+.tabs{display:flex;gap:4px;background:var(--ink-2);padding:4px;border-radius:11px;border:1px solid var(--line);margin-bottom:20px;width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 15px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text-dim)}
+.tab.active{background:var(--panel-2);color:var(--gold-soft);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(212,162,78,.07);font-size:13px}
+.kv:last-child{border:none}
+.kv .k{color:var(--text-faint)}
+.kv .v{color:var(--text);font-weight:600}
+.tip{font-size:11.5px;color:var(--text-faint);display:flex;gap:7px;align-items:flex-start;margin-top:4px}
+.tip svg{width:14px;height:14px;color:var(--gold);flex:none;margin-top:1px}
+.tag-row{display:flex;gap:7px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--text-faint);padding:30px;font-size:13px}
+.doc-card{background:var(--ink-2);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:.15s}
+.doc-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.doc-card .dci{width:40px;height:40px;border-radius:9px;background:rgba(212,162,78,.1);display:grid;place-items:center;flex:none;color:var(--gold)}
+.doc-card .dci svg{width:19px;height:19px}
+.doc-card .dt{font-weight:600;color:var(--text);font-size:13px}
+.doc-card .dm{font-size:11px;color:var(--text-faint)}
+.progress-mini{height:6px;border-radius:20px;background:var(--ink);overflow:hidden;margin-top:6px}
+.progress-mini i{display:block;height:100%;background:var(--gold);border-radius:20px}
+
+@media(max-width:1100px){
+  .c4{grid-template-columns:repeat(2,1fr)}
+  .c3{grid-template-columns:1fr}
+  .split,.split-3,.evidence-grid{grid-template-columns:1fr}
+  .wa{grid-template-columns:1fr}
+}
+@media(max-width:780px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .c4,.c2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================================================================
+     SCREEN 1 · LANDING (marketing site)
+     =================================================================== -->
+<div id="screen-landing">
+  <nav class="lp-nav" id="lpNav">
+    <div class="lp-wrap lp-nav-in">
+      <a class="lp-logo" onclick="lpTop()">
+        <span class="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5"/></svg></span>
+        <span>Nakheel OS<small>Property Platform</small></span>
+      </a>
+      <div class="lp-nav-links">
+        <span class="nl" onclick="lpScroll('lp-platform')">Platform</span>
+        <span class="nl" onclick="lpScroll('lp-how')">How it works</span>
+        <span class="nl" onclick="lpScroll('lp-pricing')">Pricing</span>
+        <span class="nl" onclick="showScreen('login')">Sign in</span>
+        <button class="lp-btn primary" onclick="showScreen('login')">Launch platform</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="lp-hero">
+    <div class="lp-wrap lp-hero-in lp-rev in">
+      <span class="lp-chip"><span class="d"></span> The operating system for Dubai property</span>
+      <h1>Run every building, lease &amp; cheque from <span class="g">one platform.</span></h1>
+      <p>Nakheel OS unifies leasing, contracts, payments, facilities and compliance into a single workflow. Upload once — it handles the deadlines, reminders and follow-ups automatically.</p>
+      <div class="lp-hero-cta">
+        <button class="lp-btn primary lg" onclick="showScreen('login')">Launch platform
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="lp-btn ghost-d lg" onclick="lpScroll('lp-pricing')">See pricing</button>
+      </div>
+      <div class="lp-trust-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> No setup fees · Onboarding in days · Ejari &amp; RERA aligned</div>
+    </div>
+    <div class="lp-wrap"><div class="lp-mock lp-rev in" style="transition-delay:.1s">
+      <div class="lp-browser">
+        <div class="lp-bbar"><i style="background:#F26A6A"></i><i style="background:#E7B14B"></i><i style="background:#3BD18E"></i><span class="url">app.nakheel-os.ae/dashboard</span></div>
+        <div class="lp-shot">
+          <div class="sb">
+            <div class="si on"><span class="dt"></span> Dashboard</div>
+            <div class="si"><span class="dt"></span> Property &amp; Units</div>
+            <div class="si"><span class="dt"></span> Tenant CRM</div>
+            <div class="si"><span class="dt"></span> Cheques &amp; Payments</div>
+            <div class="si"><span class="dt"></span> Compliance</div>
+            <div class="si"><span class="dt"></span> WhatsApp Engine</div>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <div class="card"><div class="l">Occupancy</div><div class="v b">94.2%</div></div>
+              <div class="card"><div class="l">Collected</div><div class="v m">AED 4.1M</div></div>
+              <div class="card"><div class="l">Renewals</div><div class="v">17</div></div>
+              <div class="card"><div class="l">Compliance</div><div class="v c">88%</div></div>
+            </div>
+            <div class="big">
+              <div class="bar" style="height:46%"></div><div class="bar c" style="height:64%"></div><div class="bar" style="height:55%"></div><div class="bar c" style="height:78%"></div><div class="bar" style="height:69%"></div><div class="bar c" style="height:90%"></div><div class="bar" style="height:60%"></div><div class="bar c" style="height:82%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </header>
+
+  <div class="lp-strip" style="margin-top:70px">
+    <div class="lp-wrap lp-strip-in">
+      <b>Property &amp; Units</b><span class="s"></span><b>Tenant CRM</b><span class="s"></span><b>Cheque &amp; Payments</b><span class="s"></span><b>Facility &amp; AMC</b><span class="s"></span><b>Compliance</b><span class="s"></span><b>WhatsApp Engine</b>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="lp-sec" id="lp-platform">
+    <div class="lp-wrap">
+      <div class="lp-head lp-rev"><div class="lp-tag">The platform</div><h2>Fifteen connected modules. One source of truth.</h2><p>Each module feeds the others, so a signed lease becomes units, cheques, reminders and compliance items — without anyone re-typing a thing.</p></div>
+
+      <div class="lp-frow lp-rev">
+        <div>
+          <div class="lp-fnum">01 · Leasing &amp; CRM</div>
+          <h3>From first viewing to active tenant — tracked.</h3>
+          <p>The full journey lives on one timeline: lead, viewing, application, approval, contract, move-in and renewal.</p>
+          <ul class="lp-fl">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Live unit status across the whole portfolio</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Tenant profiles with IDs, documents &amp; history</li>
+          </ul>
+        </div>
+        <div class="lp-fvis">
+          <div class="lp-vrow"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg></span><div><div class="vt">Ahmed Al Mansoori</div><div class="vs">Unit 1204 · Active tenant</div></div><span class="vtag lp-vtag ok">Active</span></div>
+          <div class="lp-vrow"><span class="ico c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg></span><div><div class="vt">Priya Sharma</div><div class="vs">Unit 0907 · Renewal window</div></div><span class="vtag lp-vtag warn">Renew</span></div>
+          <div class="lp-vrow"><span class="ico m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg></span><div><div class="vt">James Okonkwo</div><div class="vs">Lead · Viewing booked</div></div><span class="vtag lp-vtag warn">Lead</span></div>
+        </div>
+      </div>
+
+      <div class="lp-frow flip lp-rev">
+        <div>
+          <div class="lp-fnum">02 · Contracts &amp; Finance</div>
+          <h3>Upload a lease. The records build themselves.</h3>
+          <p>The contract reader extracts dates, rent, cheque plans and clauses — then creates the records, tasks and reminders for you.</p>
+          <ul class="lp-fl">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Cheque clearance reminders at 7, 3 and 1 day</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Structured returned-cheque workflow</li>
+          </ul>
+        </div>
+        <div class="lp-fvis">
+          <div class="lp-vrow"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h20v12H2zM2 10h20"/></svg></span><div><div class="vt">Cheque 2 of 4 · AED 23,750</div><div class="vs">Emirates NBD · clears in 3 days</div></div><span class="vtag lp-vtag warn">Due</span></div>
+          <div class="lp-vrow"><span class="ico m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span><div><div class="vt">Lease extracted</div><div class="vs">23 fields · 4 tasks created</div></div><span class="vtag lp-vtag ok">Filed</span></div>
+          <div class="lp-vrow"><span class="ico c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/></svg></span><div><div class="vt">Renewal · Unit 0907</div><div class="vs">Offer queued · 120 days out</div></div><span class="vtag lp-vtag warn">Soon</span></div>
+        </div>
+      </div>
+
+      <div class="lp-frow lp-rev">
+        <div>
+          <div class="lp-fnum">03 · Facility &amp; Compliance</div>
+          <h3>Never miss a certificate or service date again.</h3>
+          <p>Assets, AMC contracts and compliance documents — Emirates ID, Ejari, fire and elevator certs — with reminders before every deadline.</p>
+          <ul class="lp-fl">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Dates read on upload, schedule set automatically</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Building Health Score across the portfolio</li>
+          </ul>
+        </div>
+        <div class="lp-fvis">
+          <div class="lp-vrow"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5z"/></svg></span><div><div class="vt">Fire certificate</div><div class="vs">Dubai Civil Defence · expires 21 days</div></div><span class="vtag lp-vtag warn">21d</span></div>
+          <div class="lp-vrow"><span class="ico m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span><div><div class="vt">Ejari renewed</div><div class="vs">Unit 0312 · filed automatically</div></div><span class="vtag lp-vtag ok">Done</span></div>
+          <div class="lp-vrow"><span class="ico c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M4.9 4.9l2.8 2.8M2 12h4M18 12h4"/></svg></span><div><div class="vt">Elevator AMC</div><div class="vs">Inspection scheduled · vendor notified</div></div><span class="vtag lp-vtag ok">Set</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="lp-sec soft" id="lp-how">
+    <div class="lp-wrap">
+      <div class="lp-head lp-rev"><div class="lp-tag">How it works</div><h2>Upload once. Automate forever.</h2><p>The platform is workflow-driven, not screen-driven. You add the document — it does the rest, every day, on its own.</p></div>
+      <div class="lp-steps">
+        <div class="lp-step lp-rev"><div class="n">1</div><h3>Upload your documents</h3><p>Leases, cheques, certificates and tenant IDs. Drop them in and the platform reads the key data off the page.</p></div>
+        <div class="lp-step lp-rev" style="transition-delay:.1s"><div class="n">2</div><h3>Records build themselves</h3><p>Units, contracts, payment plans and compliance items are created and linked — no manual entry.</p></div>
+        <div class="lp-step lp-rev" style="transition-delay:.2s"><div class="n">3</div><h3>The platform runs daily</h3><p>Every night it checks deadlines and fires the right tasks, alerts, emails and WhatsApp messages.</p></div>
+      </div>
+      <div class="lp-rev" style="margin-top:48px">
+        <div class="lp-stats">
+          <div class="lp-stat"><div class="v">15</div><div class="l">Connected modules</div></div>
+          <div class="lp-stat"><div class="v">94%</div><div class="l">Average occupancy tracked</div></div>
+          <div class="lp-stat"><div class="v">0</div><div class="l">Missed renewal deadlines</div></div>
+          <div class="lp-stat"><div class="v">24/7</div><div class="l">Automated daily jobs</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="lp-sec" id="lp-pricing">
+    <div class="lp-wrap">
+      <div class="lp-head lp-rev"><div class="lp-tag">Pricing</div><h2>Priced by the size of your portfolio.</h2><p>Three plans that scale with the number of buildings you manage. Every plan includes the full platform.</p></div>
+      <div style="text-align:center">
+        <div class="lp-bill">
+          <button class="on" data-bill="monthly" onclick="setBill('monthly')">Monthly</button>
+          <button data-bill="annual" onclick="setBill('annual')">Annual</button>
+        </div>
+        <div class="lp-save" id="lpSave"></div>
+      </div>
+      <div class="lp-tiers">
+        <div class="lp-tier lp-rev">
+          <div class="tn">Starter</div><div class="tr">1 – 10 BUILDINGS</div>
+          <div class="td">For independent owners and boutique management offices getting organised.</div>
+          <div class="tp"><span class="tc">AED</span><span class="ta" data-m="1,490" data-a="1,192">1,490</span><span class="tper">/ mo</span></div>
+          <div class="tb" data-mt="Billed monthly" data-at="AED 14,300 billed annually">Billed monthly</div>
+          <div class="tcta"><button class="lp-btn light" onclick="showScreen('login')">Start with Starter</button></div>
+          <ul class="lp-pl">
+            <li class="h" style="list-style:none">Includes</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> All 15 platform modules</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Up to <b>250 units</b></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Contract &amp; compliance reader</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Cheque &amp; renewal automation</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Email support</li>
+          </ul>
+        </div>
+        <div class="lp-tier feat lp-rev" style="transition-delay:.1s">
+          <div class="tn">Growth</div><div class="tr">11 – 50 BUILDINGS</div>
+          <div class="td">For growing management companies running multiple towers across the city.</div>
+          <div class="tp"><span class="tc">AED</span><span class="ta" data-m="4,990" data-a="3,992">4,990</span><span class="tper">/ mo</span></div>
+          <div class="tb" data-mt="Billed monthly" data-at="AED 47,900 billed annually">Billed monthly</div>
+          <div class="tcta"><button class="lp-btn primary" onclick="showScreen('login')">Choose Growth</button></div>
+          <ul class="lp-pl">
+            <li class="h" style="list-style:none">Everything in Starter, plus</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Up to <b>1,500 units</b></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> WhatsApp communication engine</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Move-in / move-out evidence reports</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Multi-user roles &amp; permissions</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Priority support</li>
+          </ul>
+        </div>
+        <div class="lp-tier lp-rev" style="transition-delay:.2s">
+          <div class="tn">Enterprise</div><div class="tr">51+ BUILDINGS</div>
+          <div class="td">For large operators and developers managing extensive portfolios.</div>
+          <div class="tp"><span class="tc">AED</span><span class="ta" data-m="12,900" data-a="10,320">12,900</span><span class="tper">/ mo</span></div>
+          <div class="tb" data-mt="From · billed monthly" data-at="From · billed annually">From · billed monthly</div>
+          <div class="tcta"><button class="lp-btn light" onclick="showScreen('login')">Talk to sales</button></div>
+          <ul class="lp-pl">
+            <li class="h" style="list-style:none">Everything in Growth, plus</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> <b>Unlimited units</b> &amp; buildings</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Dedicated account manager</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Custom workflows &amp; integrations</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> On-site onboarding &amp; training</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> SLA &amp; 24/7 support</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lp-pfoot lp-rev">All prices in AED, excluding VAT. Not sure which plan fits? <span class="a" onclick="showScreen('login')">Get a tailored quote</span>.</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="lp-sec" style="padding-top:0">
+    <div class="lp-wrap"><div class="lp-cta lp-rev">
+      <h2>Ready to put your portfolio on autopilot?</h2>
+      <p>See Nakheel OS run against your own buildings, leases and cheques.</p>
+      <div class="lp-hero-cta">
+        <button class="lp-btn primary lg" onclick="showScreen('login')">Launch platform
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="lp-btn ghost-d lg" onclick="lpScroll('lp-pricing')">Compare plans</button>
+      </div>
+    </div></div>
+  </section>
+
+  <footer class="lp-foot">
+    <div class="lp-wrap">
+      <div class="lp-foot-grid">
+        <div>
+          <a class="lp-logo" onclick="lpTop()"><span class="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5"/></svg></span><span>Nakheel OS</span></a>
+          <p>The unified property management platform for Dubai portfolios. Upload once, automate forever.</p>
+        </div>
+        <div class="lp-fcol"><h4>Platform</h4><span class="fa" onclick="lpScroll('lp-platform')">Modules</span><span class="fa" onclick="lpScroll('lp-how')">How it works</span><span class="fa" onclick="lpScroll('lp-pricing')">Pricing</span><span class="fa" onclick="showScreen('login')">Sign in</span></div>
+        <div class="lp-fcol"><h4>Company</h4><span class="fa">About</span><span class="fa">Customers</span><span class="fa">Careers</span><span class="fa">Contact</span></div>
+        <div class="lp-fcol"><h4>Legal</h4><span class="fa">Privacy</span><span class="fa">Terms</span><span class="fa">Data &amp; security</span><span class="fa">RERA compliance</span></div>
+      </div>
+      <div class="lp-fbot"><span>© 2026 Nakheel OS. All rights reserved.</span><span class="lp-mono">Dubai, United Arab Emirates</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================================================================
+     SCREEN 2 · LOGIN
+     =================================================================== -->
+<div id="screen-login">
+  <div class="lg-brand">
+    <div class="top">
+      <a class="lp-logo" onclick="showScreen('landing')"><span class="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5"/></svg></span><span>Nakheel OS<small>Property Platform</small></span></a>
+    </div>
+    <div class="mid">
+      <span class="lp-chip"><span class="d"></span> Welcome back</span>
+      <h2>Your whole portfolio, ready when you sign in.</h2>
+      <p>Pick up exactly where you left off — every building, lease and deadline in one place.</p>
+      <ul class="lg-ticks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 15 connected modules &amp; live dashboard</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Automated reminders for cheques &amp; compliance</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Live Dubai weather, prayer times &amp; FX</li>
+      </ul>
+      <div class="lg-quote">“We replaced four spreadsheets and a WhatsApp group with one screen.” — Operations lead, Dubai Marina</div>
+    </div>
+  </div>
+  <div class="lg-panel">
+    <div class="lg-card">
+      <span class="lg-back" onclick="showScreen('landing')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Back to site</span>
+      <h1>Sign in</h1>
+      <div class="lgs">Access your property management workspace.</div>
+      <div class="lg-field"><label>Sign in as</label>
+        <select class="lg-input" id="lgRole" onchange="lgRoleDesc()"></select>
+        <div class="lg-roledesc" id="lgRoleDesc"></div>
+      </div>
+      <div class="lg-field"><label>Work email</label><input class="lg-input" id="lgEmail" type="email" placeholder="you@company.ae" value="rashid@nakheel-os.ae"></div>
+      <div class="lg-field"><label>Password</label><input class="lg-input" id="lgPass" type="password" placeholder="••••••••" value="demo1234"></div>
+      <div class="lg-rowsm"><label><input type="checkbox" checked> Keep me signed in</label><span class="fp" onclick="toast&&0;alert('Password reset link sent (demo).')">Forgot password?</span></div>
+      <div class="lg-sub"><button class="lp-btn primary" onclick="doLogin()">Sign in
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <div class="lg-div">or continue with</div>
+      <div class="lg-sso">
+        <button onclick="doLogin()"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3z" fill="#F25022"/><path d="M13 3h8v8h-8z" fill="#7FBA00"/><path d="M3 13h8v8H3z" fill="#00A4EF"/><path d="M13 13h8v8h-8z" fill="#FFB900"/></svg> Microsoft</button>
+        <button onclick="doLogin()"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22 12c0-.7-.06-1.36-.18-2H12v3.8h5.6a4.8 4.8 0 0 1-2.08 3.15v2.6h3.36C20.84 17.7 22 15.1 22 12z"/><path fill="#34A853" d="M12 22c2.7 0 4.97-.9 6.63-2.43l-3.36-2.6c-.93.62-2.12.99-3.27.99-2.5 0-4.62-1.69-5.38-3.96H3.18v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.62 13.99A6 6 0 0 1 6.3 12c0-.69.12-1.36.32-1.99V7.4H3.18A10 10 0 0 0 2 12c0 1.61.39 3.14 1.18 4.6z"/><path fill="#EA4335" d="M12 6.04c1.47 0 2.79.5 3.83 1.5l2.87-2.87A10 10 0 0 0 3.18 7.4l3.44 2.61C7.38 7.73 9.5 6.04 12 6.04z"/></svg> Google</button>
+      </div>
+      <div class="lg-foot">New to Nakheel OS? <span class="a" onclick="alert('Request submitted — our team will reach out (demo).')">Request access</span></div>
+      <div class="lg-demo">Demo · any email &amp; password works — just press Sign in</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================
+     SCREEN 3 · APP (dashboard)
+     =================================================================== -->
+<div id="screen-app" class="screen-app">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="glyph">N</div>
+      <div>
+        <div class="name">NAKHEEL OS</div>
+        <div class="sub">Property ERP</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">Workspace <b id="crumb">Dashboard</b></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        <input placeholder="Search tenants, units, contracts, cheques…">
+      </div>
+      <div class="selector">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>
+        Marina Heights Tower
+      </div>
+      <div class="clock" id="liveClock" title="Dubai time (live)">—</div>
+      <div class="role-chip" id="roleChip"></div>
+      <div class="icon-btn"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+      <div class="avatar">RA</div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+</div><!-- /screen-app -->
+<div id="toasts"></div>
+<div id="modalRoot"></div>
+<script>
+/* ===================== ICONS ===================== */
+const I = {
+  dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/>',
+  building:'<path d="M3 21h18M5 21V5l7-3 7 3v16M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/>',
+  ai:'<path d="M12 2a3 3 0 0 1 3 3 3 3 0 0 1 3 3 3 3 0 0 1 0 6 3 3 0 0 1-3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1 0-6 3 3 0 0 1 3-3 3 3 0 0 1 3-3zM12 7v10M8 11l4 2 4-2"/>',
+  contract:'<path d="M9 2h9l3 3v15a2 2 0 0 1-2 2H9M9 2H5a2 2 0 0 0-2 2v9M9 2v4a2 2 0 0 0 2 2h4M8 18l2 2 4-4"/>',
+  cheque:'<path d="M2 6h20v12H2zM2 10h20M6 14h4M16 14h2"/>',
+  renew:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+  evidence:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>',
+  media:'<path d="M2 4h20v16H2zM2 9h20M7 4v5M2 14h20M9 14l3 3 4-4"/>',
+  asset:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7L12 12l8.7-5M12 22V12"/>',
+  amc:'<path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5zM9 12l2 2 4-4"/>',
+  service:'<path d="M14.7 6.3a4 4 0 0 0-5.6 5.6l-6.4 6.4a2 2 0 0 0 2.8 2.8l6.4-6.4a4 4 0 0 0 5.6-5.6l-2.5 2.5-2.1-.4-.4-2.1z"/>',
+  shield:'<path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5zM12 8v4M12 16h.01"/>',
+  chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5a8.4 8.4 0 0 1-.9-3.9 8.5 8.5 0 0 1 17 0z"/>',
+  bolt:'<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  filter:'<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  cal:'<path d="M3 5h18v16H3zM3 9h18M8 3v4M16 3v4"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  money:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  fire:'<path d="M12 2s4 5 4 9a4 4 0 0 1-8 0c0-1 .5-2 1-3 0 2 1 2 1 2 .5-2-1-4 2-8z"/>',
+  drop:'<path d="M12 2.7 6.3 9a8 8 0 1 0 11.4 0z"/>',
+  elevator:'<path d="M5 3h14v18H5zM12 3v18M8 8l1-2 1 2M14 16l1 2 1-2"/>',
+  key:'<path d="M14 7a4 4 0 1 0-3.9 5l-.1.1-2 2v2H6v2H4v-3l5.5-5.5A4 4 0 0 1 14 7zM15.5 7.5h.01"/>',
+  cog:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.5h-4l-.3 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.6 5.6l-6.4 6.4a2 2 0 0 0 2.8 2.8l6.4-6.4a4 4 0 0 0 5.6-5.6l-2.5 2.5-2.1-.4-.4-2.1z"/>',
+  receipt:'<path d="M5 2v20l2.5-1.5L10 22l2-1.5L14 22l2.5-1.5L19 22V2l-2.5 1.5L14 2l-2 1.5L10 2 7.5 3.5zM9 7h6M9 11h6M9 15h4"/>'
+};
+function ic(name,cls=''){return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[name]||''}</svg>`}
+
+/* ===================== NAV ===================== */
+const NAV = [
+  {label:'Overview', items:[['dashboard','Dashboard','dash']]},
+  {label:'Leasing & CRM', items:[
+    ['property','Property & Units','building'],
+    ['tenants','Tenant CRM','users'],
+    ['renewals','Renewals','renew','3','soft'],
+  ]},
+  {label:'Contracts', items:[
+    ['airead','Contract Reader','ai'],
+    ['lifecycle','Contract Lifecycle','contract'],
+  ]},
+  {label:'Finance', items:[
+    ['cheques','Cheques & Payments','cheque','2'],
+  ]},
+  {label:'Tenant Journey', items:[
+    ['evidence','Move-In / Move-Out','evidence'],
+    ['media','Pre-Marketing Media','media'],
+  ]},
+  {label:'Facility', items:[
+    ['assets','Asset Register','asset'],
+    ['amc','AMC Management','amc','1','soft'],
+    ['service','Service & Inspection','service'],
+  ]},
+  {label:'Compliance & Docs', items:[
+    ['compliance','Compliance','shield','4'],
+    ['documents','Documents','doc'],
+  ]},
+  {label:'Communication', items:[
+    ['whatsapp','WhatsApp Engine','chat'],
+  ]},
+  {label:'Automation', items:[
+    ['jobs','Automated Daily Jobs','bolt'],
+  ]},
+  {label:'Administration', items:[
+    ['access','Users & Access','key'],
+  ]},
+];
+
+/* tenant portal has its own focused navigation */
+const TENANT_NAV = [
+  {label:'My Home', items:[
+    ['tenant','Overview','dash'],
+  ]},
+  {label:'My Tenancy', items:[
+    ['tpay','Payments & Cheques','cheque'],
+    ['tdocs','Documents','doc'],
+  ]},
+  {label:'Requests', items:[
+    ['tmaint','Maintenance','wrench'],
+  ]},
+];
+
+/* ===================== ROLES & PERMISSIONS (Version 1) ===================== */
+const ROLES = {
+  super:   {name:'Super Admin', tagline:'Platform Owner', initials:'OK', user:'Omar Khalil',
+            desc:'Owns the entire platform — sees all customers, setup and system data.',
+            scope:'All organisations', color:'violet',
+            views:['dashboard','property','tenants','renewals','airead','lifecycle','cheques','evidence','media','assets','amc','service','compliance','documents','whatsapp','jobs','access'], home:'dashboard'},
+  company: {name:'Company Admin', tagline:'Management', initials:'RA', user:'Rashid Al Maktoum',
+            desc:'Management leadership — all buildings, finance, compliance, users and reports.',
+            scope:'All buildings', color:'gold',
+            views:['dashboard','property','tenants','renewals','airead','lifecycle','cheques','evidence','media','assets','amc','service','compliance','documents','whatsapp','jobs','access'], home:'dashboard'},
+  pm:      {name:'Property Manager', tagline:'Building Manager', initials:'SK', user:'Sara Khan',
+            desc:'Handles specific buildings, units, tenants, contracts, service, inspections and reminders.',
+            scope:'Marina Heights Tower', color:'blue',
+            views:['dashboard','property','tenants','renewals','airead','lifecycle','evidence','media','assets','amc','service','compliance','documents','whatsapp'], home:'dashboard'},
+  leasing: {name:'Leasing Agent', tagline:'Leasing', initials:'JD', user:'Jana Daoud',
+            desc:'Vacant & future-vacant units, leads, viewings, offers, onboarding and marketing material.',
+            scope:'Available units only', color:'green',
+            views:['dashboard','property','tenants','media','evidence'], home:'property'},
+  finance: {name:'Accounts / Finance', tagline:'Finance Team', initials:'MF', user:'Mohammed Farouk',
+            desc:'Cheques, payments, receipts, bounced cheques, deposits and the tenant ledger.',
+            scope:'Finance functions only', color:'amber',
+            views:['dashboard','cheques','lifecycle','documents'], home:'cheques'},
+  tenant:  {name:'Tenant Portal', tagline:'Tenant', initials:'AM', user:'Ahmed Al Mansoori',
+            desc:'Own contract, payments, documents, reminders, maintenance and move-in/out reports.',
+            scope:'Unit 1204 only', color:'green', tenantPortal:true,
+            views:['tenant','tpay','tdocs','tmaint'], home:'tenant'},
+};
+const ROLE_ORDER = ['super','company','pm','leasing','finance','tenant'];
+let currentRole = 'company';
+
+let current = 'dashboard';
+function buildNav(){
+  const role = ROLES[currentRole];
+  const nav = document.getElementById('nav');
+  const source = role.tenantPortal ? TENANT_NAV : NAV;
+  nav.innerHTML = source.map(g=>{
+    const items = g.items.filter(it=>role.views.includes(it[0]));
+    if(!items.length) return '';
+    return `<div class="nav-group">
+      <div class="nav-label">${g.label}</div>
+      ${items.map(it=>`
+        <div class="nav-item ${it[0]===current?'active':''}" data-v="${it[0]}">
+          ${ic(it[2])}<span>${it[1]}</span>
+          ${it[3]?`<span class="badge ${it[4]||''}">${it[3]}</span>`:''}
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+  nav.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>go(n.dataset.v));
+  // brand sub-label reflects the active role
+  const sub=document.querySelector('.sidebar .brand .sub');
+  if(sub) sub.innerHTML=`<span class="role-tag ${role.color}">${role.name}</span>`;
+}
+function go(v){
+  current=v;
+  buildNav();
+  const titles={dashboard:'Dashboard',property:'Property & Units',tenants:'Tenant CRM',renewals:'Renewals',
+    airead:'Contract Reader',lifecycle:'Contract Lifecycle',cheques:'Cheques & Payments',
+    evidence:'Move-In / Move-Out',media:'Pre-Marketing Media',assets:'Asset Register',amc:'AMC Management',
+    service:'Service & Inspection',compliance:'Compliance',documents:'Documents',whatsapp:'WhatsApp Engine',jobs:'Automated Daily Jobs',
+    access:'Users & Access',tenant:'My Home',tpay:'Payments & Cheques',tdocs:'My Documents',tmaint:'Maintenance'};
+  document.getElementById('crumb').textContent=titles[v]||'Workspace';
+  document.getElementById('content').innerHTML=`<div class="view active">${VIEWS[v]()}</div>`;
+  document.querySelector('.content').scrollTop=0;
+  if(v==='dashboard'){ drawGauge(); loadLive(); }
+  if(v==='whatsapp') initWA();
+  wireView();
+}
+
+/* ===================== HELPERS ===================== */
+const pill=(t,c)=>`<span class="pill ${c}">${t}</span>`;
+const head=(eyebrow,title,desc,actions='')=>`
+  <div class="page-head">
+    <div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${desc?`<p>${desc}</p>`:''}</div>
+    <div class="head-actions">${actions}</div>
+  </div>`;
+const stat=(icon,label,val,delta,dir)=>`
+  <div class="stat">
+    <div class="ico">${ic(icon)}</div>
+    <div class="label">${label}</div>
+    <div class="val">${val}</div>
+    ${delta?`<div class="delta ${dir}">${dir==='up'?'▲':dir==='down'?'▼':'•'} ${delta}</div>`:''}
+  </div>`;
+
+const VIEWS = {};
+
+/* ===================== ADMINISTRATION · USERS & ACCESS ===================== */
+const PERM_COLS=['Leasing & CRM','Contracts','Finance','Facility','Compliance','Admin'];
+const PERM_DATA={
+  super:  ['full','full','full','full','full','full'],
+  company:['full','full','full','full','full','full'],
+  pm:     ['full','full','view','full','full','none'],
+  leasing:['full','view','none','none','none','none'],
+  finance:['view','view','full','none','view','none'],
+};
+const PERM_LABEL={full:'Full',view:'View',none:'—'};
+const PERM_PILL={full:'green',view:'amber',none:'gray'};
+
+VIEWS.access=()=>`
+  ${head('Administration','Users &amp; Access','Six roles in Version 1, plus granular permission settings — scope a user to a single tower or a single function without inventing new roles.',
+    `<button class="btn">${ic('cog')} Permission settings</button><button class="btn primary" onclick="accessUserModal()">${ic('plus')} Add user</button>`)}
+
+  <div class="grid c4 mb">
+    ${stat('key','Roles (Version 1)','6','+ scoped permissions','flat')}
+    ${stat('users','Active users','23','across 4 buildings','up')}
+    ${stat('building','Buildings','4','scope-restricted','flat')}
+    ${stat('shield','Pending invites','2','awaiting sign-in','flat')}
+  </div>
+
+  <div class="panel-h" style="padding:0 2px"><h3>The six login roles</h3><span class="pill gold">Version 1</span></div>
+  <div class="role-cards mb">
+    ${ROLE_ORDER.map(rk=>{const r=ROLES[rk];return `
+      <div class="role-card">
+        <div class="rc-top">
+          <div class="rc-av ${r.color}">${r.initials}</div>
+          <div><div class="rc-name">${r.name}</div><div class="rc-tag">${r.tagline}</div></div>
+          ${r.tenantPortal?pill('Portal','green'):pill(rk==='super'?'System':'Staff', rk==='super'?'violet':'blue')}
+        </div>
+        <div class="rc-desc">${r.desc}</div>
+        <div class="rc-meta">
+          <span>${ic('key')} ${r.tenantPortal?r.views.length+' portal areas':r.views.length+' modules'}</span>
+          <span>${ic('building')} ${r.scope}</span>
+        </div>
+        <div class="rc-foot"><span class="link" onclick="toast('Role',&quot;${r.name} · ${r.scope}&quot;,'info')">View permissions →</span></div>
+      </div>`}).join('')}
+  </div>
+
+  <div class="split-3 mb">
+    <div class="panel" style="grid-column:1 / -1">
+      <div class="panel-h"><h3>Permission matrix</h3><span class="pill blue">Tap a cell to change access</span></div>
+      <div class="perm-grid">
+        <div class="perm-h">Role</div>
+        ${PERM_COLS.map(c=>`<div class="perm-h">${c}</div>`).join('')}
+        ${['super','company','pm','leasing','finance'].map(rk=>{const r=ROLES[rk];return `
+          <div class="perm-role"><span class="rc-av sm ${r.color}">${r.initials}</span> ${r.name}</div>
+          ${PERM_DATA[rk].map((lvl,ci)=>`<div class="perm-cell"><span class="pill ${PERM_PILL[lvl]}" data-l="${lvl}" onclick="cyclePerm(this,'${r.name}','${PERM_COLS[ci]}')">${PERM_LABEL[lvl]}</span></div>`).join('')}
+        `}).join('')}
+      </div>
+      <div class="dm" style="color:var(--text-faint);font-size:12px;margin-top:12px">${ic('chat')} Tenants use the separate Tenant Portal — they only ever see their own unit, so they are not part of the staff matrix.</div>
+    </div>
+  </div>
+
+  <div class="panel" style="padding:0">
+    <div class="panel-h" style="padding:20px 20px 0"><h3>Users &amp; scoped access</h3><span class="pill gold">Scope overrides role</span></div>
+    <div class="tbl-wrap" style="border:none;margin-top:12px">
+      <table>
+        <thead><tr><th>User</th><th>Role</th><th>Scope</th><th>Last active</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[['Omar Khalil','Super Admin','All organisations','2m ago','Active','green'],
+             ['Rashid Al Maktoum','Company Admin','All buildings','15m ago','Active','green'],
+             ['Sara Khan','Property Manager','Tower A only','1h ago','Active','green'],
+             ['Jana Daoud','Leasing Agent','Available units only','3h ago','Active','green'],
+             ['Mohammed Farouk','Accounts / Finance','Cheque management only','Today','Active','green'],
+             ['Layla Hassan','Property Manager','Downtown Residences only','—','Invited','amber'],
+             ['Ahmed Al Mansoori','Tenant Portal','Unit 1204 only','5h ago','Active','green']
+            ].map(u=>`<tr><td><div class="primary-cell">${u[0]}</div></td><td>${u[1]}</td><td><span class="pill blue">${u[2]}</span></td><td class="mono">${u[3]}</td><td>${pill(u[4],u[5])}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+/* ===================== TENANT PORTAL · OVERVIEW ===================== */
+VIEWS.tenant=()=>`
+  ${head('Tenant Portal','Welcome back, Ahmed','Unit 1204 · Marina Heights Tower — your tenancy at a glance.',
+    `<button class="btn">${ic('wrench')} Raise request</button><button class="btn primary" onclick="uploadModal('Upload document')">${ic('upload')} Upload document</button>`)}
+  <div class="grid c4 mb">
+    ${stat('contract','Lease ends','31 Dec 2026','209 days left','flat')}
+    ${stat('cheque','Next payment','AED 23,750','due 18 Jul','flat')}
+    ${stat('doc','My documents','6','all valid','up')}
+    ${stat('wrench','Open requests','1','in progress','flat')}
+  </div>
+  <div class="split mb">
+    <div class="panel">
+      <div class="panel-h"><h3>Your tenancy</h3>${pill('Active','green')}</div>
+      <div class="kv"><span class="k">Unit</span><span class="v">1204 · 2 Bed</span></div>
+      <div class="kv"><span class="k">Building</span><span class="v">Marina Heights Tower</span></div>
+      <div class="kv"><span class="k">Annual rent</span><span class="v mono">AED 95,000</span></div>
+      <div class="kv"><span class="k">Payment plan</span><span class="v">4 cheques</span></div>
+      <div class="kv"><span class="k">Start date</span><span class="v mono">01 Jan 2026</span></div>
+      <div class="kv"><span class="k">End date</span><span class="v mono">31 Dec 2026</span></div>
+      <div class="kv"><span class="k">Security deposit</span><span class="v mono">AED 4,750 held</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Reminders</h3>${pill('3 upcoming','amber')}</div>
+      ${[['cheque','amber','Cheque 2 of 4 due','AED 23,750 · clears 18 Jul','7 days'],
+         ['shield','blue','Emirates ID expiring','Please re-upload before expiry','24 days'],
+         ['renew','green','Renewal window opens','We will send your offer automatically','in 89 days']]
+        .map(a=>`<div class="alert"><div class="ai" style="background:rgba(110,159,196,.12)"><span style="color:var(--${a[1]})">${ic(a[0])}</span></div><div><div class="at">${a[2]}</div><div class="am">${a[3]}</div></div><div class="time">${a[4]}</div></div>`).join('')}
+      <div style="margin-top:14px;display:flex;gap:10px"><button class="btn primary" onclick="go('tpay')">${ic('cheque')} View payments</button><button class="btn" onclick="go('tmaint')">${ic('wrench')} New request</button></div>
+    </div>
+  </div>`;
+
+/* ===================== TENANT PORTAL · PAYMENTS ===================== */
+VIEWS.tpay=()=>`
+  ${head('Tenant Portal','Payments &amp; Cheques','Your cheque schedule, receipts and deposit — everything in one place.',
+    `<button class="btn">${ic('receipt')} Download statement</button>`)}
+  <div class="grid c4 mb">
+    ${stat('check','Paid to date','AED 23,750','1 of 4 cheques','up')}
+    ${stat('clock','Next due','18 Jul','AED 23,750','flat')}
+    ${stat('money','Deposit held','AED 4,750','refundable','flat')}
+    ${stat('cheque','Outstanding','AED 71,250','3 cheques','flat')}
+  </div>
+  <div class="split">
+    <div class="panel" style="padding:0">
+      <div class="panel-h" style="padding:20px 20px 0"><h3>Cheque schedule</h3><span class="pill gold">4-cheque plan</span></div>
+      <div class="tbl-wrap" style="border:none;margin-top:12px">
+        <table>
+          <thead><tr><th>Cheque</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody>
+            ${[['1 of 4','23,750','01 Jan 2026','Cleared','green'],
+               ['2 of 4','23,750','18 Jul 2026','Upcoming','amber'],
+               ['3 of 4','23,750','01 Oct 2026','Scheduled','gray'],
+               ['4 of 4','23,750','01 Dec 2026','Scheduled','gray']]
+              .map(c=>`<tr><td class="mono">${c[0]}</td><td class="mono">AED ${c[1]}</td><td class="mono">${c[2]}</td><td>${pill(c[3],c[4])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Receipts</h3>${pill('1 available','green')}</div>
+      <div class="alert"><div class="ai" style="background:rgba(91,178,134,.12)"><span style="color:var(--emerald)">${ic('receipt')}</span></div><div><div class="at">Receipt · Cheque 1 of 4</div><div class="am">AED 23,750 · 01 Jan 2026</div></div><div class="time"><span class="link" onclick="toast('Receipt','PDF ready for download')">Download</span></div></div>
+      <div class="kv" style="margin-top:14px"><span class="k">Tenant ledger balance</span><span class="v mono">AED 0.00</span></div>
+      <div class="kv"><span class="k">Bounced cheques</span><span class="v">None</span></div>
+      <div class="kv"><span class="k">Payment method</span><span class="v">Emirates NBD</span></div>
+    </div>
+  </div>`;
+
+/* ===================== TENANT PORTAL · DOCUMENTS ===================== */
+VIEWS.tdocs=()=>`
+  ${head('Tenant Portal','My Documents','Your contract, certificates and inspection reports — plus anything we need you to upload.',
+    `<button class="btn primary" onclick="uploadModal('Upload document')">${ic('upload')} Upload document</button>`)}
+  <div class="split mb">
+    <div class="panel" style="padding:0">
+      <div class="panel-h" style="padding:20px 20px 0"><h3>Documents on file</h3>${pill('6 documents','green')}</div>
+      <div class="tbl-wrap" style="border:none;margin-top:12px">
+        <table>
+          <thead><tr><th>Document</th><th>Type</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            ${[['Tenancy Contract 2026','Contract','Valid','green'],
+               ['Ejari Certificate','Compliance','Valid','green'],
+               ['Emirates ID','Identity','Expiring · 24d','amber'],
+               ['Passport copy','Identity','Valid','green'],
+               ['Move-In Report','Inspection','Signed','green'],
+               ['Move-Out Report','Inspection','Pending','gray']]
+              .map(d=>`<tr><td><div class="primary-cell">${d[0]}</div></td><td>${d[1]}</td><td>${pill(d[2],d[3])}</td><td><span class="link" onclick="toast('Document','${d[0]} opened')">Open</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Action needed</h3>${pill('1 item','amber')}</div>
+      <div class="ai-doc"><div class="di">${ic('upload')}</div>
+        <div style="font-weight:600">Re-upload Emirates ID</div>
+        <div class="dm" style="color:var(--text-faint);font-size:11.5px;margin-top:4px">Expires in 24 days · PDF, JPG or PNG</div>
+      </div>
+      <button class="btn primary" style="width:100%;justify-content:center;margin-top:14px" onclick="uploadModal('Upload Emirates ID')">${ic('upload')} Upload now</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-h"><h3>Move-in / move-out reports</h3>${pill('Photo evidence','blue')}</div>
+    <div class="grid c4">
+      ${['Living Room','Kitchen','Bedroom','Bathroom'].map(t=>`<div class="ev-photo">${ic('media')}<span class="tag">${t}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+/* ===================== TENANT PORTAL · MAINTENANCE ===================== */
+VIEWS.tmaint=()=>`
+  ${head('Tenant Portal','Maintenance Requests','Report an issue and track it through to resolution. Your building manager is notified instantly.',
+    `<button class="btn primary" onclick="maintModal()">${ic('plus')} New request</button>`)}
+  <div class="grid c4 mb">
+    ${stat('wrench','Open','1','in progress','flat')}
+    ${stat('check','Resolved (2026)','4','avg 2.1 days','up')}
+    ${stat('clock','Avg response','4h','within SLA','up')}
+    ${stat('alert','Urgent','0','none open','flat')}
+  </div>
+  <div class="split">
+    <div class="panel" style="padding:0">
+      <div class="panel-h" style="padding:20px 20px 0"><h3>Your requests</h3>${pill('5 total','blue')}</div>
+      <div class="tbl-wrap" style="border:none;margin-top:12px">
+        <table>
+          <thead><tr><th>Ref</th><th>Issue</th><th>Raised</th><th>Status</th></tr></thead>
+          <tbody>
+            ${[['MR-1204-05','AC not cooling — master bedroom','02 Jun 2026','In progress','amber'],
+               ['MR-1204-04','Kitchen tap leak','18 May 2026','Resolved','green'],
+               ['MR-1204-03','Replace bathroom light','03 May 2026','Resolved','green'],
+               ['MR-1204-02','Balcony door alignment','21 Apr 2026','Resolved','green'],
+               ['MR-1204-01','Intercom not working','09 Mar 2026','Resolved','green']]
+              .map(m=>`<tr><td class="mono">${m[0]}</td><td><div class="primary-cell">${m[1]}</div></td><td class="mono">${m[2]}</td><td>${pill(m[3],m[4])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>MR-1204-05 · Status</h3>${pill('In progress','amber')}</div>
+      <div class="flow">
+        ${[['done','Request submitted','You reported the issue · 02 Jun'],
+           ['done','Assigned to vendor','Cool Tech AC Services notified'],
+           ['active','Visit scheduled','Technician arriving 06 Jun, 10:00–12:00'],
+           ['todo','Work completed','Awaiting completion report'],
+           ['todo','Closed & confirmed','You confirm the fix']].map((s,i)=>`
+          <div class="flow-step"><div class="flow-dot ${s[0]}">${s[0]==='done'?'✓':i+1}</div><div class="flow-body"><div class="ft">${s[1]}</div><div class="fm">${s[2]}</div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+/* permission matrix + access modals */
+function cyclePerm(el,role,col){
+  const order=['full','view','none'];
+  const next=order[(order.indexOf(el.dataset.l)+1)%3];
+  el.dataset.l=next; el.className='pill '+PERM_PILL[next]; el.textContent=PERM_LABEL[next];
+  toast('Permission updated',role+' · '+col+' → '+PERM_LABEL[next],'info');
+}
+function accessUserModal(){
+  openModal('Add user',
+    `<div class="field"><label>Full name</label><input placeholder="e.g. Layla Hassan"></div>
+     <div class="field"><label>Work email</label><input placeholder="name@company.ae"></div>
+     <div class="field"><label>Role</label><select id="auRole">${ROLE_ORDER.map(rk=>`<option value="${rk}">${ROLES[rk].name}</option>`).join('')}</select></div>
+     <div class="field"><label>Scope <span style="color:var(--text-faint);font-weight:400">— overrides the role’s default access</span></label>
+       <select><option>All buildings</option><option>Marina Heights Tower only</option><option>Downtown Residences only</option><option>Tower A only</option><option>Cheque management only</option><option>Available units only</option><option>Single unit only</option></select></div>`,
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="closeModal();toast('User added','Invitation sent · scoped access applied')">${svgCheck} Send invite</button>`);
+}
+function maintModal(){
+  openModal('New maintenance request',
+    `<div class="field"><label>Category</label><select><option>Air conditioning</option><option>Plumbing</option><option>Electrical</option><option>Appliances</option><option>General / other</option></select></div>
+     <div class="field"><label>Priority</label><select><option>Normal</option><option>Urgent</option></select></div>
+     <div class="field"><label>Describe the issue</label><textarea rows="3" placeholder="Tell us what’s happening…"></textarea></div>`,
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="closeModal();toast('Request submitted','Your building manager has been notified')">${svgCheck} Submit request</button>`);
+}
+
+
+/* ===================== DASHBOARD (Module 15) ===================== */
+VIEWS.dashboard=()=>`
+  ${head('Marina Heights Tower · 150 Units','Operations Dashboard','The entire business in a single view — occupancy, collections, contracts, compliance and operations, refreshed by the 00:00 automation job.',
+    `<button class="btn">${ic('cal')} This Month</button><button class="btn primary">${ic('upload')} Upload Contract</button>`)}
+
+  <div class="grid c4 mb">
+    ${stat('home','Occupancy Rate','92.7%','+1.3% vs last month','up')}
+    ${stat('money','Collected (June)','AED 1.84M','94% of due','up')}
+    ${stat('cheque','Returned Cheques','2','AED 96,000 at risk','down')}
+    ${stat('shield','Compliance Status','88%','4 docs expiring','flat')}
+  </div>
+
+  <div class="grid c4 mb" style="grid-template-columns:repeat(5,1fr)">
+    <div class="panel live" id="liveWeather"><div class="live-h">${ic('home')} Dubai · Weather <span class="live-dot" title="Live data"></span></div><div class="live-b"><span class="live-load">Loading live data…</span></div></div>
+    <div class="panel live" id="liveAir"><div class="live-h">${ic('drop')} Air Quality <span class="live-dot"></span></div><div class="live-b"><span class="live-load">Loading…</span></div></div>
+    <div class="panel live" id="livePrayer"><div class="live-h">${ic('cal')} Prayer Times <span class="live-dot"></span></div><div class="live-b"><span class="live-load">Loading…</span></div></div>
+    <div class="panel live" id="liveFx"><div class="live-h">${ic('money')} AED Exchange <span class="live-dot"></span></div><div class="live-b"><span class="live-load">Loading…</span></div></div>
+    <div class="panel live" id="liveHoliday"><div class="live-h">${ic('shield')} Next UAE Holiday <span class="live-dot"></span></div><div class="live-b"><span class="live-load">Loading…</span></div></div>
+  </div>
+
+  <div class="split-3 mb">
+    <div class="panel">
+      <div class="panel-h"><h3>Monthly Collections</h3><span class="pill gold">AED</span></div>
+      <div class="bars">
+        ${[['Jan',74],['Feb',81],['Mar',88],['Apr',79],['May',95],['Jun',91]].map(([m,h])=>`
+          <div class="bar-col"><div class="b" style="height:${h}%"></div><div class="bl">${m}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Building Health</h3></div>
+      <div class="gauge">
+        <div class="ring">
+          <svg width="130" height="130">
+            <circle cx="65" cy="65" r="54" stroke="var(--ink-2)" stroke-width="11" fill="none"/>
+            <circle id="gring" cx="65" cy="65" r="54" stroke="var(--gold)" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339"/>
+          </svg>
+          <div class="num"><b>86</b><span>Score</span></div>
+        </div>
+        <div class="health-rows">
+          ${[['Compliance',88,'emerald'],['Occupancy',93,'gold'],['Maintenance',79,'amber'],['Collections',94,'emerald']].map(([l,v,c])=>`
+            <div class="hrow"><span class="hl">${l}</span><div class="hbar"><i style="width:${v}%;background:var(--${c})"></i></div><span class="hv">${v}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Occupancy Split</h3></div>
+      ${[['Occupied',139,'green'],['Vacant',6,'red'],['Notice Received',3,'amber'],['Under Maintenance',2,'blue']].map(([l,n,c])=>`
+        <div class="kv"><span class="k">${pill(l,c)}</span><span class="v mono">${n}</span></div>`).join('')}
+      <div class="tip">${ic('check')} 3 future vacancies already flagged to the leasing team.</div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <div class="panel-h"><h3>Priority Alerts</h3><span class="link" onclick="go('jobs')">Automation log →</span></div>
+      ${[
+        ['red','alert','Cheque returned — Unit 1204','Insufficient funds · AED 48,000 · fine + notice generated','12m'],
+        ['amber','renew','Renewal window opened — Unit 0907','120 days before expiry · workflow started automatically','1h'],
+        ['amber','shield','Fire Certificate expiring','Dubai Civil Defence cert expires in 14 days','3h'],
+        ['blue','evidence','Move-out inspection due — Unit 1510','Scheduled tomorrow 10:00 · evidence pack ready','5h'],
+        ['green','contract','Ejari renewed — Unit 0312','Auto-filed · new cheque schedule created','Today'],
+      ].map(([c,i,t,m,time])=>`
+        <div class="alert">
+          <div class="ai" style="background:rgba(var(--rgb),.12)"><span style="color:var(--${c})">${ic(i)}</span></div>
+          <div><div class="at">${t}</div><div class="am">${m}</div></div>
+          <div class="time">${time}</div>
+        </div>`).join('')}
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Contracts & Operations</h3></div>
+      <div class="grid c2" style="margin-bottom:16px">
+        ${stat('contract','Expiring (90d)','11','','flat')}
+        ${stat('renew','Renewals In Progress','3','','flat')}
+        ${stat('evidence','Move-Ins (week)','4','','flat')}
+        ${stat('service','Open Maintenance','7','2 overdue','down')}
+      </div>
+      <div class="panel-h"><h3 style="font-size:13px">Today's Schedule</h3></div>
+      ${[['09:00','Move-in inspection — Unit 0418','green'],['10:30','HVAC quarterly service — Roof','amber'],['14:00','Renewal call — A. Al Mansoori','gold'],['16:00','Move-out walkthrough — Unit 1510','blue']].map(([t,d,c])=>`
+        <div class="kv"><span class="k mono">${t} · ${d}</span>${pill('scheduled',c)}</div>`).join('')}
+    </div>
+  </div>`;
+
+function drawGauge(){
+  const r=document.getElementById('gring');
+  if(!r)return;
+  const c=2*Math.PI*54, score=86;
+  setTimeout(()=>{r.style.transition='stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)';r.style.strokeDashoffset=c-(c*score/100);},120);
+}
+
+/* ===================== MODULE 1 · PROPERTY & UNITS ===================== */
+const UNITS=[
+  ['1204','12','2BR',1180,'Ahmed Al Mansoori','Occupied','green'],
+  ['0907','09','1BR',720,'Priya Sharma','Notice Received','amber'],
+  ['1510','15','3BR',1640,'James Okonkwo','Notice Received','amber'],
+  ['0312','03','Studio',480,'Chen Wei','Occupied','green'],
+  ['0418','04','2BR',1180,'— Incoming: F. Al Zaabi','Reserved','blue'],
+  ['1102','11','2BR',1205,'Vacant','Ready For Leasing','violet'],
+  ['0801','08','1BR',715,'Vacant','Vacant','red'],
+  ['1408','14','Penthouse',2950,'Sergei Volkov','Occupied','green'],
+  ['0605','06','1BR',730,'— Refurbishment','Under Maintenance','gray'],
+  ['1003','10','3BR',1655,'Maria Santos','Occupied','green'],
+];
+VIEWS.property=()=>`
+  ${head('Module 1','Property & Unit Management','Real-time status of every unit across the portfolio — Portfolio › Building › Tower › Floor › Unit.',
+    `<button class="btn">${ic('filter')} Filter</button><button class="btn primary">${ic('plus')} Add Unit</button>`)}
+  <div class="grid c4 mb">
+    ${stat('building','Total Units','150','','flat')}
+    ${stat('home','Occupied','139','92.7%','up')}
+    ${stat('renew','Future Vacant','3','marketing started','flat')}
+    ${stat('service','Under Maintenance','2','','flat')}
+  </div>
+  <div class="split-3">
+    <div class="panel">
+      <div class="panel-h"><h3>Portfolio</h3></div>
+      <div class="tree">
+        <div class="node sel">${ic('building')} Nakheel Portfolio <span class="count">412</span></div>
+        <div class="node lvl-1">${ic('building')} Marina Heights Tower <span class="count">150</span></div>
+        <div class="node lvl-2">${ic('home')} Tower A · Floors 1–15 <span class="count">150</span></div>
+        <div class="node lvl-1">${ic('building')} Downtown Boulevard Res. <span class="count">132</span></div>
+        <div class="node lvl-1">${ic('building')} JLT Lakeside Tower <span class="count">130</span></div>
+      </div>
+      <div class="tip" style="margin-top:14px">${ic('check')} System always knows the real-time status of every unit.</div>
+    </div>
+    <div class="panel" style="grid-column:span 2;padding:0">
+      <div class="tbl-wrap" style="border:none">
+        <table>
+          <thead><tr><th>Unit</th><th>Floor</th><th>Type</th><th>Area</th><th>Tenant / Owner</th><th>Status</th></tr></thead>
+          <tbody>
+            ${UNITS.map(u=>`<tr>
+              <td class="primary-cell mono">${u[0]}</td><td>${u[1]}</td><td>${u[2]}</td>
+              <td class="mono">${u[3]} sqft</td>
+              <td><div class="primary-cell">${u[4]}</div></td>
+              <td>${pill(u[5],u[6])}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 2 · TENANT CRM ===================== */
+const PIPE=[
+  ['Lead',['Khalid Rahman · 2BR enquiry','Sofia Ahmadi · Studio enquiry']],
+  ['Viewing',['Daniel Cohen · Unit 1102 · Fri 16:00']],
+  ['Application',['Fatima Al Zaabi · Unit 0418','Liam Murphy · Unit 0801']],
+  ['Approval',['Fatima Al Zaabi · docs verified']],
+  ['Contract',['Hiroshi Tanaka · awaiting signature']],
+  ['Move-In',['Maria Santos · scheduled 09 Jun']],
+];
+VIEWS.tenants=()=>`
+  ${head('Module 2','Tenant CRM','A single source of truth for every tenant — from first inquiry to renewal or move-out.',
+    `<button class="btn">${ic('filter')} Segments</button><button class="btn primary">${ic('plus')} New Lead</button>`)}
+  <div class="grid c4 mb">
+    ${stat('users','Active Tenants','139','','flat')}
+    ${stat('renew','In Pipeline','8','3 hot leads','up')}
+    ${stat('contract','Corporate Leases','22','','flat')}
+    ${stat('clock','Avg. Lease Tenure','2.3 yrs','','flat')}
+  </div>
+  <div class="panel mb">
+    <div class="panel-h"><h3>Tenant Lifecycle Pipeline</h3><span class="pill gold">Lead → Active → Renewal</span></div>
+    <div class="pipeline">
+      ${PIPE.map(([col,cards])=>`
+        <div class="pipe-col">
+          <h4>${col}<span class="n">${cards.length}</span></h4>
+          ${cards.map(c=>{const [t,m]=c.split(' · ');return `<div class="pipe-card"><div class="t">${t}</div><div class="m">${m||''}</div></div>`}).join('')}
+        </div>`).join('')}
+    </div>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <div class="panel-h"><h3>Tenant Record — Ahmed Al Mansoori</h3>${pill('Active','green')}</div>
+      <div class="kv"><span class="k">Nationality</span><span class="v">United Arab Emirates</span></div>
+      <div class="kv"><span class="k">Mobile</span><span class="v mono">+971 50 442 1190</span></div>
+      <div class="kv"><span class="k">Email</span><span class="v">a.mansoori@email.ae</span></div>
+      <div class="kv"><span class="k">Unit</span><span class="v mono">1204 · 2BR</span></div>
+      <div class="kv"><span class="k">Emirates ID</span><span class="v">784-1988-… ${pill('Valid','green')}</span></div>
+      <div class="kv"><span class="k">Passport</span><span class="v">${pill('On file','green')}</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Communication Timeline</h3></div>
+      ${[['chat','WhatsApp · renewal offer sent','2 days ago','green'],
+         ['doc','Emirates ID copy uploaded','1 week ago','blue'],
+         ['cheque','Cheque #4 cleared','2 weeks ago','green'],
+         ['contract','Lease signed digitally','11 months ago','gold']].map(([i,t,time,c])=>`
+        <div class="alert"><div class="ai"><span style="color:var(--${c})">${ic(i)}</span></div><div><div class="at">${t}</div></div><div class="time">${time}</div></div>`).join('')}
+    </div>
+  </div>`;
+
+/* ===================== MODULE 7 · RENEWALS ===================== */
+VIEWS.renewals=()=>`
+  ${head('Module 7','Renewal Management','Maximise retention. The engine opens the renewal workflow automatically 120 days before expiry.',
+    `<button class="btn primary">${ic('plus')} Manual Renewal</button>`)}
+  <div class="grid c4 mb">
+    ${stat('renew','In Progress','3','','flat')}
+    ${stat('check','Renewed (YTD)','41','87% retention','up')}
+    ${stat('clock','Opening (30d)','6','','flat')}
+    ${stat('home','Vacate Notices','2','marketing started','flat')}
+  </div>
+  <div class="split">
+    <div class="panel">
+      <div class="panel-h"><h3>Renewal Workflow — Unit 0907</h3>${pill('Day 118 / 120','amber')}</div>
+      <div class="flow">
+        ${[['done','Renewal window opened','Auto-triggered 120 days before 31 Aug 2026 expiry'],
+           ['done','Renewal inquiry sent','WhatsApp + email delivered · tenant viewed'],
+           ['active','Awaiting tenant response','Reminder scheduled in 2 days'],
+           ['todo','Rent review & offer','RERA index check + renewal offer generation'],
+           ['todo','Contract + digital signature','New lease generated from template'],
+           ['todo','Ejari renewal','Auto-filed with Dubai Land Department'],
+           ['todo','New cheque schedule','Cheque records created from offer terms']].map((s,i)=>`
+          <div class="flow-step"><div class="flow-dot ${s[0]}">${s[0]==='done'?'✓':i+1}</div><div class="flow-body"><div class="ft">${s[1]}</div><div class="fm">${s[2]}</div></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Two Paths</h3></div>
+      <div class="doc-card mb" style="cursor:default">
+        <div class="dci" style="color:var(--emerald);background:rgba(91,178,134,.12)">${ic('renew')}</div>
+        <div><div class="dt">Renew</div><div class="dm">Rent review → offer → contract → e-signature → Ejari renewal → new cheques</div></div>
+      </div>
+      <div class="doc-card" style="cursor:default">
+        <div class="dci" style="color:var(--red);background:rgba(210,97,76,.12)">${ic('evidence')}</div>
+        <div><div class="dt">Vacate</div><div class="dm">Move-out case → inspection → deposit review → unit released → marketing</div></div>
+      </div>
+      <div class="panel-h" style="margin-top:20px"><h3 style="font-size:13px">Expiring Contracts</h3></div>
+      <div class="kv"><span class="k mono">0907 · P. Sharma</span>${pill('31 Aug','amber')}</div>
+      <div class="kv"><span class="k mono">1510 · J. Okonkwo</span>${pill('Vacating','red')}</div>
+      <div class="kv"><span class="k mono">0312 · C. Wei</span>${pill('Renewed','green')}</div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 4 · CONTRACT READER ===================== */
+VIEWS.airead=()=>`
+  ${head('Module 4','Contract Reader','Upload once, automate forever. The contract becomes structured, actionable data — records, tasks and reminders created automatically.',
+    `<button class="btn primary">${ic('upload')} Upload Contract</button>`)}
+  <div class="split-3">
+    <div class="panel">
+      <div class="panel-h"><h3>Document</h3>${pill('Processed','green')}</div>
+      <div class="ai-doc">
+        <div class="di">${ic('doc')}</div>
+        <div style="font-weight:600">Lease_Agreement_Unit1204.pdf</div>
+        <div class="dm" style="color:var(--text-faint);font-size:11.5px;margin-top:4px">8 pages · 1.2 MB · Arabic + English</div>
+        <div class="progress-mini"><i style="width:100%"></i></div>
+        <div class="tip" style="justify-content:center;margin-top:12px">${ic('ai')} Read in 4.2s · 23 fields extracted</div>
+      </div>
+      <div class="panel-h" style="margin-top:18px"><h3 style="font-size:13px">Auto-generated</h3></div>
+      <div class="kv"><span class="k">Records created</span><span class="v">Contract, Tenant, Unit</span></div>
+      <div class="kv"><span class="k">Cheques scheduled</span><span class="v mono">4</span></div>
+      <div class="kv"><span class="k">Reminders set</span><span class="v mono">9</span></div>
+      <div class="kv"><span class="k">Tasks</span><span class="v mono">3</span></div>
+    </div>
+    <div class="panel" style="grid-column:span 2">
+      <div class="panel-h"><h3>Extracted Data</h3><span class="link">Review & confirm →</span></div>
+      <div class="grid c2">
+        <div>
+          <div class="nav-label" style="padding-left:0">Contract</div>
+          ${[['Start Date','01 Jan 2026'],['End Date','31 Dec 2026'],['Duration','12 months']].map(r=>`<div class="extract-row"><span class="k">${r[0]}</span><span class="v">${r[1]}<span class="confidence">99%</span></span></div>`).join('')}
+          <div class="nav-label" style="padding-left:0;margin-top:8px">Financial</div>
+          ${[['Annual Rent','AED 95,000'],['Security Deposit','AED 4,750'],['No. of Cheques','4'],['Cheque Amount','AED 23,750']].map(r=>`<div class="extract-row"><span class="k">${r[0]}</span><span class="v">${r[1]}<span class="confidence">98%</span></span></div>`).join('')}
+        </div>
+        <div>
+          <div class="nav-label" style="padding-left:0">Legal</div>
+          ${[['Notice Period','90 days'],['Renewal Terms','Auto-renew, RERA index'],['Penalty','2 months rent'],['Rent Increase','Per RERA calculator']].map(r=>`<div class="extract-row"><span class="k">${r[0]}</span><span class="v" style="font-size:11.5px">${r[1]}<span class="confidence">95%</span></span></div>`).join('')}
+          <div class="nav-label" style="padding-left:0;margin-top:8px">Property</div>
+          ${[['Unit','1204'],['Building','Marina Heights'],['Tenant','A. Al Mansoori'],['Landlord','Nakheel Holdings']].map(r=>`<div class="extract-row"><span class="k">${r[0]}</span><span class="v" style="font-size:12px">${r[1]}<span class="confidence">99%</span></span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 5 · CONTRACT LIFECYCLE ===================== */
+VIEWS.lifecycle=()=>`
+  ${head('Module 5','Contract Lifecycle Engine','Every contract event is calculated and automated — no missed renewals, no missed notices, no manual tracking.',
+    '')}
+  <div class="grid c4 mb">
+    ${stat('contract','Active Contracts','139','','flat')}
+    ${stat('clock','Auto-Events Queued','312','','flat')}
+    ${stat('renew','Renewal Dates Set','139','','flat')}
+    ${stat('check','Events Fired (30d)','47','100% on time','up')}
+  </div>
+  <div class="panel mb">
+    <div class="panel-h"><h3>Worked Example — Contract ending 31 Dec 2026</h3></div>
+    <div class="flow" style="max-width:760px">
+      ${[['done','Contract recorded','End date 31 Dec 2026 captured automatically'],
+         ['active','System calculates 120-day renewal date','→ 02 Sep 2026 · renewal workflow auto-starts'],
+         ['todo','Notice deadline computed','90-day notice → tenant + landlord alerted'],
+         ['todo','Rent review date set','RERA index review queued'],
+         ['todo','Automated actions','Tasks · Emails · WhatsApp · Dashboard alerts dispatched']].map((s,i)=>`
+        <div class="flow-step"><div class="flow-dot ${s[0]}">${s[0]==='done'?'✓':i+1}</div><div class="flow-body"><div class="ft">${s[1]}</div><div class="fm">${s[2]}</div></div></div>`).join('')}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-h"><h3>Automatic Calculations Across Portfolio</h3></div>
+    <div class="tbl-wrap" style="border:none">
+      <table>
+        <thead><tr><th>Unit</th><th>Expiry</th><th>Notice Deadline</th><th>Renewal Trigger</th><th>Rent Review</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[['1204','31 Dec 2026','02 Oct 2026','02 Sep 2026','01 Nov 2026','Scheduled','blue'],
+             ['0907','31 Aug 2026','02 Jun 2026','03 May 2026','01 Jul 2026','Active','amber'],
+             ['1408','15 Mar 2027','15 Dec 2026','15 Nov 2026','15 Jan 2027','Scheduled','blue'],
+             ['0312','28 Feb 2027','30 Nov 2026','31 Oct 2026','01 Jan 2027','Renewed','green']].map(r=>`
+            <tr><td class="primary-cell mono">${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td class="mono">${r[4]}</td><td>${pill(r[5],r[6])}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 6 · CHEQUES & PAYMENTS ===================== */
+const CHEQUES=[
+  ['CHQ-1204-1','Ahmed Al Mansoori','23,750','01 Jan 2026','Emirates NBD','Cleared','green'],
+  ['CHQ-1204-2','Ahmed Al Mansoori','23,750','01 Apr 2026','Emirates NBD','Cleared','green'],
+  ['CHQ-1204-3','Ahmed Al Mansoori','23,750','01 Jul 2026','Emirates NBD','Deposited','blue'],
+  ['CHQ-1204-4','Ahmed Al Mansoori','23,750','01 Oct 2026','Emirates NBD','Pending','amber'],
+  ['CHQ-0907-2','Priya Sharma','18,000','08 Jun 2026','ADCB','Returned','red'],
+  ['CHQ-1003-3','Maria Santos','27,500','15 Jun 2026','Mashreq','Pending','amber'],
+  ['CHQ-1408-1','Sergei Volkov','73,750','01 Feb 2026','HSBC','Cleared','green'],
+];
+VIEWS.cheques=()=>`
+  ${head('Module 6','Cheque & Payment Management','Built for Dubai rental structures — 1, 2, 3, 4, 6 or 12 cheque plans with full automation on every due date.',
+    `<button class="btn">${ic('filter')} Status</button><button class="btn primary">${ic('plus')} Record Cheque</button>`)}
+  <div class="grid c4 mb">
+    ${stat('check','Cleared (June)','AED 1.84M','','up')}
+    ${stat('clock','Due Next 7 Days','3','AED 69,250','flat')}
+    ${stat('cheque','Returned','2','AED 96k at risk','down')}
+    ${stat('money','Outstanding','AED 41,750','','flat')}
+  </div>
+  <div class="split">
+    <div class="panel" style="padding:0">
+      <div class="panel-h" style="padding:20px 20px 0"><h3>Cheque Register</h3><span class="pill gold">Reminders: 7d · 3d · 1d</span></div>
+      <div class="tbl-wrap" style="border:none;margin-top:12px">
+        <table>
+          <thead><tr><th>Cheque #</th><th>Amount</th><th>Due</th><th>Bank</th><th>Status</th></tr></thead>
+          <tbody>
+            ${CHEQUES.map(c=>`<tr><td><div class="primary-cell mono">${c[0]}</div><div class="sub-cell">${c[1]}</div></td><td class="mono">AED ${c[2]}</td><td class="mono">${c[3]}</td><td>${c[4]}</td><td>${pill(c[5],c[6])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Returned Cheque Workflow — CHQ-0907-2</h3>${pill('Auto-running','red')}</div>
+      <div class="flow">
+        ${[['done','Cheque marked Returned','Reason: insufficient funds · AED 18,000'],
+           ['done','Fine generated','AED 1,000 bounced-cheque fine applied'],
+           ['done','Notice generated','Formal payment notice PDF created'],
+           ['done','Email sent','Delivered to tenant + landlord'],
+           ['active','WhatsApp sent','Payment reminder delivered · awaiting reply'],
+           ['todo','Follow-up task','Assigned to collections · due in 48h'],
+           ['todo','Manager review','Escalation if unpaid after 7 days']].map((s,i)=>`
+          <div class="flow-step"><div class="flow-dot ${s[0]}">${s[0]==='done'?'✓':i+1}</div><div class="flow-body"><div class="ft">${s[1]}</div><div class="fm">${s[2]}</div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 8 · MOVE-IN / MOVE-OUT EVIDENCE ===================== */
+VIEWS.evidence=()=>`
+  ${head('Module 8','Move-In / Move-Out Evidence','Photo + video evidence with digital signatures, automatic comparison and a PDF archive — to eliminate deposit disputes and legal risk.',
+    `<button class="btn primary">${ic('evidence')} New Inspection</button>`)}
+  <div class="tabs">
+    <div class="tab active">Comparison — Unit 1510</div>
+    <div class="tab">Inspection Checklist</div>
+    <div class="tab">Evidence Archive</div>
+  </div>
+  <div class="panel mb">
+    <div class="panel-h"><h3>Move-In vs Move-Out Comparison</h3>${pill('3 issues flagged','red')}</div>
+    <div class="evidence-grid">
+      <div class="ev-col">
+        <h4>${ic('home')} Move-In · 14 Jun 2025</h4>
+        <div class="ev-photos">
+          ${['Living Room','Kitchen','Bedroom','Bathroom'].map(t=>`<div class="ev-photo">${ic('media')}<span class="tag">${t}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="ev-col">
+        <h4>${ic('evidence')} Move-Out · 02 Jun 2026</h4>
+        <div class="ev-photos">
+          <div class="ev-photo">${ic('media')}<span class="tag">Living Room</span></div>
+          <div class="ev-photo flag">${ic('media')}<span class="tag">Kitchen · damage</span></div>
+          <div class="ev-photo flag">${ic('media')}<span class="tag">Bedroom · wall mark</span></div>
+          <div class="ev-photo flag">${ic('media')}<span class="tag">Bathroom · missing fixture</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <div class="panel-h"><h3>Detected Differences</h3></div>
+      <div class="kv"><span class="k">${ic('alert')} Kitchen countertop chip</span>${pill('Damage','red')}</div>
+      <div class="kv"><span class="k">${ic('alert')} Bedroom wall scuff</span>${pill('Damage','amber')}</div>
+      <div class="kv"><span class="k">${ic('alert')} Bathroom towel rail</span>${pill('Missing','red')}</div>
+      <div class="kv"><span class="k">${ic('check')} Living room</span>${pill('No change','green')}</div>
+      <div class="tip" style="margin-top:12px">${ic('money')} Estimated deductions: AED 1,850 · proposed from deposit AED 4,750.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Evidence Pack</h3></div>
+      <div class="doc-card mb" style="cursor:default"><div class="dci">${ic('doc')}</div><div><div class="dt">MoveOut_Report_1510.pdf</div><div class="dm">Auto-generated · 14 photos · 2 videos</div></div></div>
+      <div class="kv"><span class="k">Tenant signature</span>${pill('Signed','green')}</div>
+      <div class="kv"><span class="k">Management signature</span>${pill('Signed','green')}</div>
+      <div class="kv"><span class="k">Copy sent to tenant</span>${pill('WhatsApp + Email','blue')}</div>
+      <div class="kv"><span class="k">Archived</span><span class="v mono">02 Jun 2026 16:42</span></div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 9 · PRE-MARKETING MEDIA ===================== */
+VIEWS.media=()=>`
+  ${head('Module 9','Pre-Marketing Media Library','Capture professional media during move-in and store it permanently — so a unit can be marketed the moment notice is received, with zero vacancy lag.',
+    `<button class="btn primary">${ic('upload')} Add Media</button>`)}
+  <div class="grid c4 mb">
+    ${stat('media','Media Packages','148','','flat')}
+    ${stat('renew','Marketing-Ready Now','3','from notices','up')}
+    ${stat('clock','Avg. Vacancy Days','9','−6 vs industry','up')}
+    ${stat('home','Listed This Month','5','','flat')}
+  </div>
+  <div class="panel mb">
+    <div class="panel-h"><h3>Auto-Triggered on Notice — Unit 1510</h3>${pill('Future Vacant','amber')}</div>
+    <div class="flow" style="max-width:680px">
+      ${[['done','Notice received','Move-out 02 Jun 2026 recorded'],
+         ['done','Unit marked Future Vacant','Status flipped automatically'],
+         ['done','Leasing team notified','WhatsApp + dashboard alert sent'],
+         ['active','Marketing package assembled','Move-in photos, walkthrough video & floor plan bundled'],
+         ['todo','Published to channels','Property Finder / Bayut export ready']].map((s,i)=>`
+        <div class="flow-step"><div class="flow-dot ${s[0]}">${s[0]==='done'?'✓':i+1}</div><div class="flow-body"><div class="ft">${s[1]}</div><div class="fm">${s[2]}</div></div></div>`).join('')}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-h"><h3>Media Package — Unit 1510 (3BR)</h3></div>
+    <div class="ev-photos" style="grid-template-columns:repeat(4,1fr)">
+      ${['Hero · Living','Kitchen','Master BR','Balcony view','Walkthrough.mp4','Floor Plan','Bathroom','Dining'].map(t=>`<div class="ev-photo">${ic(t.includes('.mp4')?'media':t.includes('Plan')?'doc':'media')}<span class="tag">${t}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+/* ===================== MODULE 10 · ASSET REGISTER ===================== */
+const ASSETS=[
+  ['Passenger Elevator A','elevator','OTIS Gen2','SN-OT-44192','12 Jan 2021','Active','green'],
+  ['Chiller / HVAC Plant','service','Carrier 30XA','SN-CR-88210','03 Mar 2020','Active','green'],
+  ['Fire Alarm Panel','fire','Honeywell NFS2','SN-HW-10043','22 Jun 2021','Active','green'],
+  ['Fire Pump (Diesel)','fire','Grundfos NK','SN-GF-55012','22 Jun 2021','Service due','amber'],
+  ['Water Tank (Roof)','drop','GRP 40,000L','SN-WT-7781','15 Aug 2019','Cleaning due','amber'],
+  ['Backup Generator','bolt','CAT C15','SN-CAT-3390','01 Feb 2020','Active','green'],
+  ['CCTV / NVR System','shield','Hikvision','SN-HK-22910','10 Nov 2022','Active','green'],
+];
+VIEWS.assets=()=>`
+  ${head('Module 10','Facility Management & Asset Register','Full visibility and lifecycle tracking for every piece of building infrastructure.',
+    `<button class="btn primary">${ic('plus')} Register Asset</button>`)}
+  <div class="grid c4 mb">
+    ${stat('asset','Registered Assets','38','','flat')}
+    ${stat('check','Operational','35','','flat')}
+    ${stat('clock','Service Due','3','','flat')}
+    ${stat('shield','Under Warranty','21','','flat')}
+  </div>
+  <div class="split">
+    <div class="panel" style="padding:0;grid-column:span 1">
+      <div class="tbl-wrap" style="border:none">
+        <table>
+          <thead><tr><th>Asset</th><th>Manufacturer</th><th>Serial</th><th>Installed</th><th>Status</th></tr></thead>
+          <tbody>
+            ${ASSETS.map(a=>`<tr><td><div class="primary-cell" style="display:flex;align-items:center;gap:8px"><span style="color:var(--gold)">${ic(a[1])}</span>${a[0]}</div></td><td>${a[2]}</td><td class="mono sub-cell">${a[3]}</td><td class="mono">${a[4]}</td><td>${pill(a[5],a[6])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Asset History — Elevator A</h3></div>
+      ${[['service','Quarterly service completed','OTIS technician · report + photos filed','12 Apr 2026','green'],
+         ['shield','Civil Defence inspection passed','Certificate stored','08 Feb 2026','blue'],
+         ['service','Door sensor replaced','Spare part · warranty claim','19 Nov 2025','amber'],
+         ['check','Annual load test','Certificate valid to Jan 2027','15 Jan 2026','green']].map(h=>`
+        <div class="alert"><div class="ai"><span style="color:var(--${h[4]})">${ic(h[0])}</span></div><div><div class="at">${h[1]}</div><div class="am">${h[2]}</div></div><div class="time">${h[3]}</div></div>`).join('')}
+    </div>
+  </div>`;
+
+/* ===================== MODULE 11 · AMC MANAGEMENT ===================== */
+const AMCS=[
+  ['Elevator AMC','OTIS Elevators','48,000','01 Jan 2026','31 Dec 2026','Active','green',62],
+  ['Fire Alarm AMC','Honeywell FS','22,000','15 Mar 2026','14 Mar 2027','Active','green',24],
+  ['Fire Fighting AMC','Naffco','31,000','01 Feb 2026','31 Jan 2027','Active','green',33],
+  ['HVAC AMC','Carrier Service','55,000','01 Apr 2026','31 Mar 2027','Active','green',17],
+  ['Generator AMC','Al-Bahar CAT','18,000','10 Jul 2025','09 Jul 2026','Expiring','amber',92],
+  ['Pest Control AMC','Rentokil','9,500','01 Jan 2026','31 Dec 2026','Active','green',42],
+  ['Water Tank Cleaning','AquaPure','6,800','01 Jan 2026','31 Dec 2026','Active','green',42],
+];
+VIEWS.amc=()=>`
+  ${head('Module 11','AMC Management','Track every annual maintenance contract — vendor, value, scope and dates — with staged reminders so no AMC ever lapses.',
+    `<button class="btn primary">${ic('plus')} New AMC</button>`)}
+  <div class="grid c4 mb">
+    ${stat('amc','Active AMCs','12','','flat')}
+    ${stat('money','Annual AMC Value','AED 274k','','flat')}
+    ${stat('clock','Expiring (30d)','1','Generator AMC','down')}
+    ${stat('check','Renewed On Time','11/12','','up')}
+  </div>
+  <div class="panel" style="padding:0">
+    <div class="panel-h" style="padding:20px 20px 0"><h3>Maintenance Contracts</h3><span class="pill gold">Reminders: 30d · 14d · 7d · expiry · overdue</span></div>
+    <div class="tbl-wrap" style="border:none;margin-top:12px">
+      <table>
+        <thead><tr><th>Contract</th><th>Vendor</th><th>Value</th><th>Start</th><th>End</th><th>Elapsed</th><th>Status</th></tr></thead>
+        <tbody>
+          ${AMCS.map(a=>`<tr><td class="primary-cell">${a[0]}</td><td>${a[1]}</td><td class="mono">AED ${a[2]}</td><td class="mono">${a[3]}</td><td class="mono">${a[4]}</td><td style="min-width:90px"><div class="progress-mini"><i style="width:${a[7]}%;background:${a[7]>85?'var(--amber)':'var(--gold)'}"></i></div></td><td>${pill(a[5],a[6])}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 12 · SERVICE & INSPECTION ===================== */
+VIEWS.service=()=>`
+  ${head('Module 12','Service & Inspection Management','Scheduled services auto-create tasks, work orders and reminders. Vendors upload reports on completion — building a full maintenance history.',
+    `<button class="btn primary">${ic('plus')} Work Order</button>`)}
+  <div class="grid c4 mb">
+    ${stat('service','Open Work Orders','7','','flat')}
+    ${stat('clock','Scheduled (week)','5','','flat')}
+    ${stat('alert','Overdue','2','escalated','down')}
+    ${stat('check','Completed (month)','19','','up')}
+  </div>
+  <div class="split">
+    <div class="panel">
+      <div class="panel-h"><h3>HVAC Service Schedule</h3><span class="pill gold">Quarterly · auto-generated</span></div>
+      <div class="grid c2">
+        ${[['January','Completed','green'],['April','Completed','green'],['July','Scheduled','blue'],['October','Scheduled','gray']].map(q=>`
+          <div class="doc-card" style="cursor:default"><div class="dci">${ic('cal')}</div><div><div class="dt">${q[0]}</div><div class="dm">${pill(q[1],q[2])}</div></div></div>`).join('')}
+      </div>
+      <div class="tip" style="margin-top:14px">${ic('bolt')} On each scheduled date the system auto-creates: Task → Work Order → Vendor reminder.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Completion — WO-3391 (HVAC Apr)</h3>${pill('Closed','green')}</div>
+      <div class="kv"><span class="k">Vendor</span><span class="v">Carrier Service Team</span></div>
+      <div class="kv"><span class="k">Technician</span><span class="v">M. Iqbal</span></div>
+      <div class="kv"><span class="k">Date</span><span class="v mono">12 Apr 2026</span></div>
+      <div class="kv"><span class="k">Service report</span>${pill('Uploaded','green')}</div>
+      <div class="kv"><span class="k">Photos</span><span class="v mono">6 attached</span></div>
+      <div class="kv"><span class="k">Completion certificate</span>${pill('Filed','green')}</div>
+      <div class="panel-h" style="margin-top:18px"><h3 style="font-size:13px">Open Work Orders</h3></div>
+      <div class="kv"><span class="k">WO-3402 · Fire pump service</span>${pill('Overdue','red')}</div>
+      <div class="kv"><span class="k">WO-3408 · Water tank cleaning</span>${pill('Due 7 Jun','amber')}</div>
+      <div class="kv"><span class="k">WO-3411 · CCTV firmware</span>${pill('Scheduled','blue')}</div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 13 · COMPLIANCE ===================== */
+const COMPLY=[
+  ['Fire Safety Certificate','Building','Dubai Civil Defence','18 Jun 2026','14 days','Expiring','amber'],
+  ['Elevator Fitness Certificate','Building','Dubai Municipality','11 Mar 2027','—','Valid','green'],
+  ['Water Tank Cleaning Cert.','Building','Dubai Municipality','07 Jun 2026','3 days','Expiring','red'],
+  ['Building Insurance Policy','Building','Oman Insurance','31 Dec 2026','—','Valid','green'],
+  ['Emirates ID — A. Al Mansoori','Tenant','ICA','09 Sep 2026','—','Valid','green'],
+  ['Visa — Priya Sharma','Tenant','GDRFA','22 Aug 2026','79 days','Valid','green'],
+  ['Ejari — Unit 1204','Tenant','Dubai Land Dept','31 Dec 2026','—','Valid','green'],
+];
+VIEWS.compliance=()=>`
+  ${head('Module 13','Compliance Management','Tenant and building compliance in one register. The reader extracts dates from any uploaded certificate and sets the reminder schedule automatically.',
+    `<button class="btn">${ic('ai')} Read Certificate</button><button class="btn primary">${ic('upload')} Upload</button>`)}
+  <div class="grid c4 mb">
+    ${stat('shield','Compliance Score','88%','','flat')}
+    ${stat('check','Valid Documents','142','','flat')}
+    ${stat('clock','Expiring (30d)','4','','down')}
+    ${stat('alert','Overdue / Missing','1','Water tank cert','down')}
+  </div>
+  <div class="split-3">
+    <div class="panel" style="grid-column:span 2;padding:0">
+      <div class="tbl-wrap" style="border:none">
+        <table>
+          <thead><tr><th>Document</th><th>Scope</th><th>Authority</th><th>Expiry</th><th>Remaining</th><th>Status</th></tr></thead>
+          <tbody>
+            ${COMPLY.map(c=>`<tr><td class="primary-cell">${c[0]}</td><td>${pill(c[1],c[1]==='Building'?'gold':'blue')}</td><td class="sub-cell">${c[2]}</td><td class="mono">${c[3]}</td><td class="mono">${c[4]}</td><td>${pill(c[5],c[6])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Compliance Reader</h3></div>
+      <div class="ai-doc">
+        <div class="di">${ic('shield')}</div>
+        <div style="font-weight:600;font-size:13px">FireCert_DCD_2026.pdf</div>
+        <div class="progress-mini"><i style="width:100%"></i></div>
+      </div>
+      <div class="extract-row"><span class="k">Issued</span><span class="v">18 Jun 2025</span></div>
+      <div class="extract-row"><span class="k">Expiry</span><span class="v">18 Jun 2026</span></div>
+      <div class="extract-row"><span class="k">Authority</span><span class="v" style="font-size:11px">Dubai Civil Defence</span></div>
+      <div class="tip" style="margin-top:10px">${ic('bolt')} Reminders set: 30d · 14d · 7d · expiry · overdue.</div>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 3 · DOCUMENTS ===================== */
+VIEWS.documents=()=>`
+  ${head('Module 3','Document Management','One central repository — searchable, categorised, versioned and expiry-tracked, with a full audit trail. Upload once, automate forever.',
+    `<button class="btn">${ic('filter')} Filter</button><button class="btn primary">${ic('upload')} Upload</button>`)}
+  <div class="grid c4 mb">
+    ${stat('doc','Total Documents','1,284','','flat')}
+    ${stat('check','Version-Controlled','100%','','up')}
+    ${stat('clock','Expiry-Tracked','318','','flat')}
+    ${stat('shield','Audit Trail','Enabled','','flat')}
+  </div>
+  <div class="grid c4 mb">
+    ${[['Tenant Documents','312','Passport · Emirates ID · Visa · Trade License'],
+       ['Contract Documents','268','Lease Agreements · Addendums · Renewals'],
+       ['Compliance Documents','341','Ejari · Building Certs · Municipality'],
+       ['Facility Documents','363','AMC · Service & Inspection Reports · Manuals']].map(c=>`
+      <div class="doc-card" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div class="dci">${ic('doc')}</div>
+        <div><div class="dt">${c[0]}</div><div class="dm" style="margin-top:4px">${c[2]}</div></div>
+        <div class="pill gold mono">${c[1]} files</div>
+      </div>`).join('')}
+  </div>
+  <div class="panel" style="padding:0">
+    <div class="panel-h" style="padding:20px 20px 0"><h3>Recent Documents</h3></div>
+    <div class="tbl-wrap" style="border:none;margin-top:12px">
+      <table>
+        <thead><tr><th>Document</th><th>Category</th><th>Linked To</th><th>Version</th><th>Expiry</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[['Lease_Agreement_Unit1204.pdf','Contract','Unit 1204','v2','31 Dec 2026','Active','green'],
+             ['EmiratesID_AMansoori.pdf','Tenant','A. Al Mansoori','v1','09 Sep 2026','Valid','green'],
+             ['FireCert_DCD_2026.pdf','Compliance','Building','v1','18 Jun 2026','Expiring','amber'],
+             ['HVAC_ServiceReport_Apr.pdf','Facility','HVAC Plant','v1','—','Filed','blue'],
+             ['Ejari_Unit0312_Renewal.pdf','Compliance','Unit 0312','v3','28 Feb 2027','Active','green']].map(d=>`
+            <tr><td class="primary-cell" style="display:flex;align-items:center;gap:8px"><span style="color:var(--gold)">${ic('doc')}</span>${d[0]}</td><td>${pill(d[1],'gold')}</td><td>${d[2]}</td><td class="mono">${d[3]}</td><td class="mono">${d[4]}</td><td>${pill(d[5],d[6])}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+/* ===================== MODULE 14 · WHATSAPP ENGINE ===================== */
+const WA_CONV=[
+  ['AM','Ahmed Al Mansoori','Renewal offer attached, please rev…','green'],
+  ['PS','Priya Sharma','Reminder: cheque CHQ-0907-2 retu…','red'],
+  ['MS','Maria Santos','Your move-in is confirmed for 9 J…','blue'],
+  ['JO','James Okonkwo','Move-out inspection scheduled to…','amber'],
+];
+const WA_THREAD={
+  'AM':[['tmpl','RENEWAL_NOTICE template · 120 days before expiry'],
+        ['out','Dear Mr. Al Mansoori, your lease for Unit 1204 expires on 31 Dec 2026. We would be glad to offer renewal at the RERA-indexed rate. Renewal offer attached.','10:02'],
+        ['in','Thank you. Is the rent staying the same?','10:15'],
+        ['out','As per the RERA rental index there is no permitted increase for your unit this year — the rate stays at AED 95,000.','10:17'],
+        ['in','Great, I would like to renew.','10:21'],
+        ['out','Wonderful. I will generate the new contract and cheque schedule, then send the e-signature link shortly.','10:22']],
+  'PS':[['tmpl','CHEQUE_RETURNED template · auto-triggered'],
+        ['out','Dear Ms. Sharma, your cheque CHQ-0907-2 for AED 18,000 was returned (insufficient funds). A fine of AED 1,000 applies. Please arrange a replacement within 7 days.','09:30'],
+        ['in','Apologies, I will transfer today.','09:48']],
+  'MS':[['tmpl','MOVE_IN_INSTRUCTIONS template'],
+        ['out','Hi Maria, your move-in for Unit 1003 is confirmed for 9 June, 09:00. Our team will conduct the inspection and you will sign the evidence report digitally.','14:10']],
+  'JO':[['tmpl','MOVE_OUT_INSTRUCTIONS template'],
+        ['out','Dear Mr. Okonkwo, your move-out inspection for Unit 1510 is scheduled tomorrow at 10:00. Please ensure the unit is cleared. Deposit review follows the inspection.','11:05'],
+        ['in','Understood, thank you.','11:20']]
+};
+VIEWS.whatsapp=()=>`
+  ${head('Module 14','WhatsApp Communication Engine','the primary channel in Dubai — renewals, cheque reminders, inspections, move-in/out and compliance notices. Every message is logged to the tenant profile automatically.',
+    `<button class="btn">${ic('doc')} Templates</button><button class="btn primary">${ic('chat')} Broadcast</button>`)}
+  <div class="grid c4 mb">
+    ${stat('chat','Sent (30d)','842','','flat')}
+    ${stat('check','Delivered','98.6%','','up')}
+    ${stat('users','Active Threads','139','','flat')}
+    ${stat('bolt','Auto-Triggered','71%','','up')}
+  </div>
+  <div class="wa">
+    <div class="wa-list" id="waList">
+      ${WA_CONV.map((c,i)=>`<div class="wa-conv ${i===0?'sel':''}" data-i="${i}"><div class="wav">${c[0]}</div><div style="min-width:0"><div class="wt">${c[1]}</div><div class="wm">${c[2]}</div></div></div>`).join('')}
+    </div>
+    <div class="wa-thread">
+      <div class="wa-head" id="waHead"><div class="wav" style="width:34px;height:34px">AM</div><div><div class="wt" style="font-weight:600">Ahmed Al Mansoori</div><div class="wm" style="color:var(--emerald);font-size:11px">● Unit 1204 · linked to profile</div></div></div>
+      <div class="wa-msgs" id="waMsgs"></div>
+      <div class="wa-foot"><div class="inp">Logged automatically to tenant profile…</div><div class="icon-btn" style="background:var(--gold);border:none;color:#211504">${ic('chat')}</div></div>
+    </div>
+  </div>`;
+function initWA(){
+  const render=(key)=>{
+    const t=WA_THREAD[key]||[['tmpl','Conversation logged to tenant profile'],['out','Automated notification delivered.','—']];
+    document.getElementById('waMsgs').innerHTML=t.map(m=>m[0]==='tmpl'?`<div class="bubble tmpl">${m[1]}</div>`:`<div class="bubble ${m[0]}">${m[1]}<span class="bts">${m[2]} ${m[0]==='out'?'✓✓':''}</span></div>`).join('');
+  };
+  render('AM');
+  document.querySelectorAll('.wa-conv').forEach(el=>el.onclick=()=>{
+    document.querySelectorAll('.wa-conv').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');
+    const i=el.dataset.i, c=WA_CONV[i];
+    document.getElementById('waHead').innerHTML=`<div class="wav" style="width:34px;height:34px">${c[0]}</div><div><div class="wt" style="font-weight:600">${c[1]}</div><div class="wm" style="color:var(--emerald);font-size:11px">● linked to profile</div></div>`;
+    render(c[0]);
+  });
+}
+
+/* ===================== AUTOMATED DAILY JOBS ===================== */
+VIEWS.jobs=()=>`
+  ${head('Automation','Automated Daily Jobs','Every night at 00:00 the engine scans the whole portfolio and creates Tasks, Alerts, Emails and WhatsApp messages. Upload once — automate forever.',
+    `<button class="btn">${ic('clock')} Run History</button><button class="btn primary">${ic('bolt')} Run Now</button>`)}
+  <div class="grid c4 mb">
+    ${stat('bolt','Last Run','00:00','all checks passed','up')}
+    ${stat('check','Actions Created','37','','flat')}
+    ${stat('chat','Notifications Sent','24','','flat')}
+    ${stat('clock','Next Run','00:00','in 8h 12m','flat')}
+  </div>
+  <div class="grid c4">
+    ${[
+      ['Leasing','renew',[['Contract expiry check','2 found'],['Renewal date check','1 triggered'],['Notice deadline check','0']]],
+      ['Financial','cheque',[['Cheques due in 7 days','3'],['Cheques due in 3 days','1'],['Cheques due tomorrow','0'],['Returned cheques','1'],['Outstanding payments','2']]],
+      ['Compliance','shield',[['Ejari expiry','0'],['Emirates ID expiry','0'],['Visa expiry','1 (79d)'],['Building cert expiry','2']]],
+      ['Facility','asset',[['AMC expiry','1'],['Scheduled services','2'],['Inspections due','1']]],
+    ].map(g=>`
+      <div class="panel">
+        <div class="panel-h"><h3 style="font-size:14px;display:flex;align-items:center;gap:8px"><span style="color:var(--gold)">${ic(g[1])}</span>${g[0]}</h3></div>
+        ${g[2].map(r=>`<div class="kv"><span class="k">${r[0]}</span><span class="v mono">${r[1]}</span></div>`).join('')}
+      </div>`).join('')}
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-h"><h3>Operations Checks</h3><span class="pill green">All processed</span></div>
+    <div class="grid c3">
+      ${[['Future vacancies','3 flagged → marketing'],['Move-ins today','4 scheduled'],['Move-outs today','1 walkthrough']].map(r=>`
+        <div class="doc-card" style="cursor:default"><div class="dci">${ic('check')}</div><div><div class="dt">${r[0]}</div><div class="dm">${r[1]}</div></div></div>`).join('')}
+    </div>
+    <div class="panel-h" style="margin-top:20px"><h3 style="font-size:13px">Output Channels</h3></div>
+    <div class="tag-row">${pill('Tasks','gold')}${pill('Dashboard Alerts','amber')}${pill('Emails','blue')}${pill('WhatsApp Messages','green')}</div>
+  </div>`;
+
+/* ===================== INTERACTION LAYER ===================== */
+const svgCheck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+function toast(title,msg,type='ok'){
+  const wrap=document.getElementById('toasts');
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  el.innerHTML=`<div class="ti">${svgCheck}</div><div><div class="tt">${title}</div>${msg?`<div class="tm">${msg}</div>`:''}</div>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.style.animation='fadeOut .4s forwards';setTimeout(()=>el.remove(),400)},3600);
+}
+function openModal(title,bodyHtml,footHtml){
+  const root=document.getElementById('modalRoot');
+  root.innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="mh"><h3>${title}</h3><div class="mx" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+      <div class="mb">${bodyHtml}</div>
+      ${footHtml?`<div class="mf">${footHtml}</div>`:''}
+    </div></div>`;
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML='';}
+
+/* contextual modals */
+function uploadModal(label){
+  openModal(label||'Upload Document',
+    `<div class="ai-doc" style="margin-bottom:4px"><div class="di">${ic('upload')}</div>
+       <div style="font-weight:600">Drop a file or browse</div>
+       <div class="dm" style="color:var(--text-faint);font-size:11.5px;margin-top:4px">PDF, JPG or PNG · Arabic + English supported</div>
+       <div class="uprog"><i id="up"></i></div>
+       <div id="upMsg" class="dm" style="font-size:11.5px;color:var(--text-faint);margin-top:8px">Waiting…</div>
+     </div>`,
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="runUpload()">${ic('upload')} Start</button>`);
+}
+function runUpload(){
+  const bar=document.getElementById('up'),msg=document.getElementById('upMsg');let p=0;
+  msg.textContent='Reading document…';
+  const t=setInterval(()=>{p+=Math.random()*22;if(p>=100){p=100;clearInterval(t);msg.textContent='Done · 23 fields extracted · records created';
+    setTimeout(()=>{closeModal();toast('Document processed','Records, tasks & reminders created automatically');},700);}
+    bar.style.width=p+'%';},180);
+}
+function detailModal(title,rows){
+  openModal(title, rows.map(r=>`<div class="mrow"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('')+
+    `<div class="qr-box" style="margin-top:16px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent('NAKHEEL-OS · '+title)}" alt="QR" width="120" height="120" onerror="this.style.display='none'"><div class="dm" style="font-size:11px;color:var(--text-faint);margin-top:6px">Scan for quick access</div></div>`,
+    `<button class="btn" onclick="closeModal()">Close</button><button class="btn primary" onclick="closeModal();toast('Opened record','Full record loaded')">Open full record</button>`);
+}
+function formModal(title){
+  openModal(title,
+    `<div class="field"><label>Reference</label><input placeholder="e.g. Unit 1204 / A. Al Mansoori"></div>
+     <div class="field"><label>Type</label><select><option>Lease contract</option><option>Tenant</option><option>Cheque plan</option><option>Compliance document</option><option>Work order</option></select></div>
+     <div class="field"><label>Notes</label><textarea rows="3" placeholder="Optional details…"></textarea></div>`,
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="closeModal();toast('Created','New record added to the workspace')">${svgCheck} Save</button>`);
+}
+
+/* route a button by its label */
+function handleButton(label){
+  const l=label.toLowerCase();
+  if(/upload|read certificate|read|import/.test(l)) return uploadModal(label);
+  if(/add|new|create|\+/.test(l)) return formModal(label.replace(/^[+\s]*/,'')||'New Record');
+  if(/send|whatsapp|email|reminder|notify|message|call/.test(l)) return toast('Message sent',label+' dispatched & logged to tenant profile','info');
+  if(/export|download|pdf|report|generate|print/.test(l)) return toast('Report generated',label+' ready for download');
+  if(/renew/.test(l)) return toast('Renewal started','Workflow triggered · offer & cheque schedule queued');
+  if(/confirm|approve|review|sign|file|save|deposit|clear/.test(l)) return toast('Done',label+' completed successfully');
+  if(/schedule|book|assign|dispatch|work order/.test(l)) return toast('Scheduled',label+' added to the calendar','info');
+  if(/filter|month|this month|sort|view/.test(l)) return toast('Updated','View filtered: '+label,'info');
+  return toast('Action',label,'info');
+}
+
+/* delegated clicks for everything inside the app */
+function wireView(){
+  // tabs: switch active within their group + notify
+  document.querySelectorAll('.content .tabs').forEach(group=>{
+    group.querySelectorAll('.tab').forEach(tab=>{
+      tab.onclick=()=>{group.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');toast('View switched',tab.textContent.trim(),'info');};
+    });
+  });
+  // table rows -> detail modal
+  document.querySelectorAll('.content table tbody tr').forEach(tr=>{
+    tr.onclick=()=>{
+      const cells=[...tr.querySelectorAll('th,td')].map(td=>td.textContent.trim());
+      const heads=[...(tr.closest('table').querySelectorAll('thead th'))].map(th=>th.textContent.trim());
+      const rows=heads.map((h,i)=>[h,cells[i]||'—']);
+      detailModal(rows[0]?.[1]||'Record',rows);
+    };
+  });
+  // buttons & links (skip ones that already navigate via go())
+  document.querySelectorAll('.content .btn, .content .link').forEach(b=>{
+    if(b.getAttribute('onclick')) return;
+    b.onclick=()=>handleButton(b.textContent.trim());
+  });
+  // alerts & key-value rows -> light toast
+  document.querySelectorAll('.content .alert').forEach(a=>{
+    a.onclick=()=>{const t=a.querySelector('.at');if(t)toast('Alert opened',t.textContent.trim(),'warn');};
+  });
+}
+
+/* ===================== TOPBAR ===================== */
+function closeMenus(){document.querySelectorAll('.dropdown').forEach(d=>d.remove());}
+document.addEventListener('click',e=>{ if(!e.target.closest('.selector,.icon-btn,.avatar,.dropdown')) closeMenus(); });
+
+function toggleMenu(host,html){
+  const open=host.querySelector('.dropdown');
+  closeMenus();
+  if(open)return;
+  const d=document.createElement('div');d.className='dropdown';d.innerHTML=html;
+  if(host.classList.contains('avatar'))d.style.right='0';
+  host.appendChild(d);
+}
+function initBuildingSelector(sel){
+  sel.onclick=()=>toggleMenu(sel,`<div class="dh">Switch building</div>`+
+    [['Marina Heights Tower','150 units'],['Downtown Residences','98 units'],['Palm Vista Towers','210 units'],['JLT Business Bay','64 units']]
+    .map(b=>`<div class="di-row" onclick="pickBuilding('${b[0]}')"><div class="dd" style="background:var(--gold)"></div><div><div class="dt2">${b[0]}</div><div class="dm2">${b[1]}</div></div></div>`).join(''));
+}
+function initTopbar(){
+  const sel=document.querySelector('.topbar .selector');
+  initBuildingSelector(sel);
+
+  const bell=document.querySelector('.topbar .icon-btn');
+  bell.onclick=()=>toggleMenu(bell,`<div class="dh">Notifications<span style="color:var(--gold)">5 new</span></div>`+
+    [['red','Cheque returned — Unit 1204','12m ago'],['amber','Fire certificate expiring','3h ago'],['blue','Move-out inspection tomorrow','5h ago'],['green','Ejari renewed — Unit 0312','Today'],['amber','Renewal window opened — 0907','1h ago']]
+    .map(n=>`<div class="di-row" onclick="closeMenus();toast('Notification',&quot;${n[1]}&quot;,'info')"><div class="dd" style="background:var(--${n[0]})"></div><div><div class="dt2">${n[1]}</div><div class="dm2">${n[2]}</div></div></div>`).join(''));
+
+  const av=document.querySelector('.avatar');
+  av.onclick=()=>{
+    const r=ROLES[currentRole];
+    const items=[['users','My profile']];
+    if(r.views.includes('access')) items.push(['key','Users & access','go(\'access\')']);
+    if(!r.tenantPortal){ items.push(['cog','Workspace settings']); items.push(['bolt','Automation rules']); }
+    toggleMenu(av,`<div class="dh">${r.user} · ${r.name}</div>`+
+      items.map(m=>`<div class="menu-item" onclick="closeMenus();${m[2]||`toast('Opened','${m[1]}','info')`}">${ic(m[0])} ${m[1]}</div>`).join('')+
+      `<div class="menu-item" style="border-top:1px solid var(--line);margin-top:4px" onclick="closeMenus();showScreen('login')">${ic('renew')} Switch role</div>`+
+      `<div class="menu-item" style="color:var(--red)" onclick="closeMenus();showScreen('landing')">${ic('renew')} Sign out</div>`);
+  };
+
+  // live search filter
+  const search=document.querySelector('.topbar .search input');
+  search.addEventListener('input',()=>{
+    const q=search.value.toLowerCase();
+    const rows=document.querySelectorAll('.content table tbody tr');
+    if(!rows.length){return;}
+    let shown=0;
+    rows.forEach(r=>{const hit=r.textContent.toLowerCase().includes(q);r.classList.toggle('hidden-row',!hit);if(hit)shown++;});
+  });
+  search.addEventListener('keydown',e=>{if(e.key==='Enter'&&search.value.trim())toast('Search',`Showing matches for “${search.value.trim()}”`,'info');});
+}
+function pickBuilding(name){
+  closeMenus();
+  document.querySelector('.topbar .selector').childNodes[2].textContent=' '+name;
+  toast('Building switched',name+' is now active','info');
+  if(current==='dashboard')go('dashboard');
+}
+
+/* ===================== FREE LIVE APIs ===================== */
+async function loadLive(){
+  loadWeather(); loadAir(); loadPrayer(); loadFx(); loadHoliday();
+}
+function setLive(id,html){const el=document.querySelector('#'+id+' .live-b');if(el)el.innerHTML=html;}
+
+async function loadWeather(){
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=25.2&longitude=55.27&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code');
+    const d=await r.json();const c=d.current;
+    const codes={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Foggy',51:'Light drizzle',61:'Rain',80:'Showers',95:'Thunderstorm'};
+    setLive('liveWeather',`<div class="big">${Math.round(c.temperature_2m)}°C</div><div class="sub">${codes[c.weather_code]||'Clear'} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h</div>`);
+  }catch(e){ setLive('liveWeather',`<div class="big">34°C</div><div class="sub">Clear sky · Humidity 52% · Wind 14 km/h <span style="color:var(--text-faint)">(sample)</span></div>`); }
+}
+async function loadAir(){
+  try{
+    const r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=25.2&longitude=55.27&current=european_aqi,pm2_5');
+    const d=await r.json();const a=d.current;const aqi=Math.round(a.european_aqi);
+    const band=aqi<=20?['Good','--emerald']:aqi<=40?['Fair','--emerald']:aqi<=60?['Moderate','--amber']:aqi<=80?['Poor','--red']:['Very poor','--red'];
+    setLive('liveAir',`<div class="big" style="color:var(${band[1]})">${aqi} <span style="font-size:13px;color:var(--text-dim)">AQI</span></div><div class="sub">${band[0]} · PM2.5 ${Math.round(a.pm2_5)} µg/m³</div>`);
+  }catch(e){ setLive('liveAir',`<div class="big">38 <span style="font-size:13px;color:var(--text-dim)">AQI</span></div><div class="sub">Fair · PM2.5 22 µg/m³ <span style="color:var(--text-faint)">(sample)</span></div>`); }
+}
+async function loadPrayer(){
+  try{
+    const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city=Dubai&country=United Arab Emirates&method=8');
+    const d=await r.json();const t=d.data.timings;
+    const order=[['Fajr',t.Fajr],['Dhuhr',t.Dhuhr],['Asr',t.Asr],['Maghrib',t.Maghrib],['Isha',t.Isha]];
+    const now=new Date();const cur=now.getHours()*60+now.getMinutes();
+    let nextIdx=order.findIndex(([n,tm])=>{const[h,m]=tm.split(':').map(Number);return h*60+m>cur;});if(nextIdx<0)nextIdx=0;
+    setLive('livePrayer',order.map((p,i)=>`<div class="pt-row ${i===nextIdx?'next':''}"><span>${p[0]}${i===nextIdx?' · next':''}</span><span class="mono">${p[1]}</span></div>`).join(''));
+  }catch(e){ setLive('livePrayer',[['Fajr','04:28'],['Dhuhr','12:21 · next'],['Asr','15:46'],['Maghrib','19:08'],['Isha','20:38']].map((p,i)=>`<div class="pt-row ${i===1?'next':''}"><span>${p[0]}</span><span class="mono">${p[1].replace(' · next','')}</span></div>`).join('')); }
+}
+async function loadFx(){
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/AED');
+    const d=await r.json();const rt=d.rates;
+    const rows=[['USD',rt.USD],['EUR',rt.EUR],['GBP',rt.GBP],['INR',rt.INR]];
+    setLive('liveFx',rows.map(x=>`<div class="fx-row"><span>1 AED → ${x[0]}</span><span class="mono">${x[1].toFixed(x[0]==='INR'?2:4)}</span></div>`).join('')+`<div class="sub" style="margin-top:6px">Updated ${new Date().toLocaleDateString()}</div>`);
+  }catch(e){ setLive('liveFx',[['USD','0.2723'],['EUR','0.2512'],['GBP','0.2143'],['INR','22.71']].map(x=>`<div class="fx-row"><span>1 AED → ${x[0]}</span><span class="mono">${x[1]}</span></div>`).join('')+`<div class="sub" style="margin-top:6px">Sample rates</div>`); }
+}
+async function loadHoliday(){
+  try{
+    const yr=new Date().getFullYear();
+    const r=await fetch(`https://date.nager.at/api/v3/PublicHolidays/${yr}/AE`);
+    let list=await r.json();const today=new Date().toISOString().slice(0,10);
+    let next=list.filter(h=>h.date>=today).sort((a,b)=>a.date<b.date?-1:1)[0];
+    if(!next){const r2=await fetch(`https://date.nager.at/api/v3/PublicHolidays/${yr+1}/AE`);next=(await r2.json())[0];}
+    const days=Math.round((new Date(next.date)-new Date())/864e5);
+    setLive('liveHoliday',`<div class="big" style="font-size:18px">${next.localName||next.name}</div><div class="sub">${new Date(next.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · in ${days} days</div>`);
+  }catch(e){ setLive('liveHoliday',`<div class="big" style="font-size:18px">Eid al-Adha</div><div class="sub">Public holiday · scheduling paused <span style="color:var(--text-faint)">(sample)</span></div>`); }
+}
+
+/* ===================== SCREEN ROUTER ===================== */
+let appBooted=false;
+function bootApp(){
+  if(appBooted){ buildNav(); applyRoleChrome(); go(ROLES[currentRole].home); return; }
+  appBooted=true;
+  buildNav(); initTopbar(); applyRoleChrome(); go(ROLES[currentRole].home);
+  startClock();
+}
+function showScreen(name){
+  document.getElementById('screen-landing').style.display = name==='landing'?'block':'none';
+  const login=document.getElementById('screen-login');
+  login.classList.toggle('show', name==='login');
+  document.getElementById('screen-app').style.display = name==='app'?'block':'none';
+  document.body.classList.toggle('lock', name==='app');
+  if(name==='login') populateRolePicker();
+  if(name==='app') bootApp();
+  if(name==='landing'){ lpNavState(); }
+  window.scrollTo(0,0);
+}
+function doLogin(){
+  const sel=document.getElementById('lgRole');
+  if(sel && sel.value) currentRole=sel.value;
+  appBooted=false; // rebuild fresh for the chosen role
+  showScreen('app');
+  toast('Signed in','Welcome, '+ROLES[currentRole].user+' · '+ROLES[currentRole].name);
+}
+
+/* role picker on login */
+function populateRolePicker(){
+  const sel=document.getElementById('lgRole'); if(!sel) return;
+  sel.innerHTML=ROLE_ORDER.map(rk=>`<option value="${rk}" ${rk===currentRole?'selected':''}>${ROLES[rk].name} · ${ROLES[rk].tagline}</option>`).join('');
+  lgRoleDesc();
+}
+function lgRoleDesc(){
+  const sel=document.getElementById('lgRole'),d=document.getElementById('lgRoleDesc');
+  if(!sel||!d) return; d.textContent=ROLES[sel.value].desc;
+}
+
+/* apply role to topbar chrome (search, building selector, role chip) */
+function applyRoleChrome(){
+  const r=ROLES[currentRole];
+  const av=document.querySelector('.avatar'); if(av) av.textContent=r.initials;
+  const chip=document.getElementById('roleChip'); if(chip) chip.innerHTML=`<span class="role-tag ${r.color}">${r.name}</span>`;
+  const seln=document.querySelector('.topbar .selector'); 
+  if(seln){
+    seln.childNodes[2].textContent=' '+(r.tenantPortal?'Unit 1204 · Marina Heights':r.scope);
+    if(r.tenantPortal){ seln.style.cursor='default'; seln.onclick=()=>toast('Scope','Your access is limited to Unit 1204','info'); }
+    else { seln.style.cursor='pointer'; initBuildingSelector(seln); }
+  }
+  const search=document.querySelector('.topbar .search input');
+  if(search) search.placeholder=r.tenantPortal?'Search my documents, payments, requests…':'Search tenants, units, contracts, cheques…';
+}
+
+/* Dubai live clock (local, always-on) */
+function startClock(){
+  const el=document.getElementById('liveClock'); if(!el) return;
+  const tick=()=>{
+    try{ el.textContent='Dubai · '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Dubai'}).format(new Date()); }
+    catch(e){ el.textContent='Dubai · '+new Date().toLocaleTimeString(); }
+  };
+  tick(); setInterval(tick,1000);
+}
+
+/* ===================== LANDING INTERACTIONS ===================== */
+function lpNavState(){
+  const n=document.getElementById('lpNav'); if(!n) return;
+  n.classList.toggle('solid', window.scrollY>40);
+}
+function lpScroll(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function lpTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+window.addEventListener('scroll',lpNavState);
+
+/* pricing billing toggle */
+function setBill(mode){
+  document.querySelectorAll('.lp-bill button').forEach(b=>b.classList.toggle('on',b.dataset.bill===mode));
+  document.querySelectorAll('.lp-tier .ta').forEach(a=>a.textContent = mode==='annual'?a.dataset.a:a.dataset.m);
+  document.querySelectorAll('.lp-tier .tb').forEach(b=>b.textContent = mode==='annual'?b.dataset.at:b.dataset.mt);
+  document.getElementById('lpSave').textContent = mode==='annual'?'Save 20% with annual billing':'';
+}
+
+/* reveal-on-scroll for landing */
+const lpIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');lpIO.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.lp-rev').forEach(el=>lpIO.observe(el));
+
+/* ===================== START ===================== */
+showScreen('landing');
+
+</script>
+</body>
+</html>
